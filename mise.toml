@@ -112,18 +112,43 @@ rm -f "$offline"
 # Each source that was fetched adds its dataset. One that was not is left
 # out, and this says so.
 sources=""
+missing=0
 for source in nhtsa-recalls tc-recalls nhtsa-investigations nhtsa-recall-reports nhtsa-ratings nhtsa-vin-guides epa-vehicles epa-guide epa-emissions nrcan-fuel nhtsa-mfr-comms nhtsa-complaints; do
   if [ -f "data/build/sources/$source/source.json" ]; then
     sources="$sources --$source data/build/sources/$source"
   else
     echo "No data/build/sources/$source. To add its dataset: cargo run --release -p open-data -- fetch $source" >&2
+    missing=$((missing + 1))
   fi
 done
 # The flags are separate words, so $sources is not quoted.
 cargo run --release -q -p open-data -- build-shop --catalog "$data" --out "$out" --offline-out "$offline" --data-version "$version" $sources
+before=$(sed -n 's/^ *SHOP_VERSION: "\(.*\)"$/\1/p' config/deploy.yml)
+# A file that lost a dataset the deployed file has must not be deployed by
+# accident: compare the two by the rules a release is held to, and leave
+# config/deploy.yml alone when the new file lost something.
+# SHOP_ACCEPT_DATASET_CHANGES=1 names it anyway, after reading why.
+deployed="data/build/shop/wenmar-open-shop-$before.sqlite3"
+if [ "$before" != "$version" ] && [ -f "$deployed" ]; then
+  if ! node scripts/shop-local-check.mjs "$out" "$deployed"; then
+    if [ "${SHOP_ACCEPT_DATASET_CHANGES:-}" = "1" ]; then
+      echo "WARNING: $out lost data $deployed had; naming it anyway (SHOP_ACCEPT_DATASET_CHANGES=1)." >&2
+    else
+      echo "" >&2
+      echo "WARNING: $out has lost data that the deployed shop file ($before) has; see above." >&2
+      if [ "$missing" -gt 0 ]; then
+        echo "WARNING: $missing source(s) were not fetched; fetch them (listed at the top) and run this again." >&2
+      fi
+      echo "WARNING: config/deploy.yml still names SHOP_VERSION $before. Do not deploy this file." >&2
+      echo "WARNING: To name it anyway: SHOP_ACCEPT_DATASET_CHANGES=1 mise run shop-data" >&2
+      exit 1
+    fi
+  fi
+elif [ "$missing" -gt 0 ]; then
+  echo "WARNING: $missing source(s) were not fetched, and there is no deployed shop file ($deployed) to compare with: this file may be missing datasets." >&2
+fi
 # The image is built from the shop file config/deploy.yml names, so name the
 # one just built. Nothing is deployed here.
-before=$(sed -n 's/^ *SHOP_VERSION: "\(.*\)"$/\1/p' config/deploy.yml)
 if [ "$before" = "$version" ]; then
   echo "config/deploy.yml already names SHOP_VERSION $version."
 else
