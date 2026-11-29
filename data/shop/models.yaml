@@ -42,3 +42,943 @@ models:
       - "335xi"
       - "340i"
       - "M340i"
+  - make: ALFA ROMEO
+    model: "GIULIA"
+    to:
+      - "Giulia (952)"
+  - make: BMW
+    model: "5 SERIES"
+    to:
+      - "525i"
+      - "525xi"
+      - "528i"
+      - "528xi"
+      - "530i"
+      - "530xi"
+      - "535i"
+      - "535xi"
+      - "535d"
+      - "540i"
+      - "545i"
+      - "550i"
+      - "530e"
+  - make: BMW
+    model: "7 SERIES"
+    to:
+      - "740i"
+      - "740Li"
+      - "745i"
+      - "745Li"
+      - "750i"
+      - "750Li"
+      - "750xi"
+      - "750Lxi"
+      - "760i"
+      - "760Li"
+  - make: BMW
+    model: "X1 SAV"
+    to:
+      - "X1"
+  - make: BMW
+    model: "X3 SAV"
+    to:
+      - "X3"
+  - make: BMW
+    model: "X5 SAV"
+    to:
+      - "X5"
+  - make: CHEVROLET
+    model: "ASTRO"
+    to:
+      - "Astro Van"
+  - make: CHEVROLET
+    model: "CAPTIVA"
+    to:
+      - "Captiva Sport"
+  - make: CHEVROLET
+    model: "PRIZM"
+    to:
+      - "Geo Prizm"
+  - make: CHEVROLET
+    model: "S10"
+    to:
+      - "S-10 Pickup"
+  - make: DODGE
+    model: "CARAVAN"
+    to:
+      - "Caravan"
+      - "Caravan/Grand Caravan"
+      - "Grand Caravan"
+  - make: DODGE
+    model: "GRAND CARAVAN"
+    to:
+      - "Grand Caravan"
+      - "Caravan/Grand Caravan"
+  - make: FORD
+    model: "500"
+    to:
+      - "Five Hundred"
+  - make: FORD
+    model: "CVPI"
+    to:
+      - "Crown Victoria"
+  - make: GMC
+    model: "JIMMY"
+    to:
+      - "Jimmy Utility"
+      - "Jimmy"
+  - make: LEXUS
+    model: "CT HYBRID"
+    to:
+      - "CT"
+  - make: LEXUS
+    model: "ES300"
+    to:
+      - "ES"
+  - make: LEXUS
+    model: "ES330"
+    to:
+      - "ES"
+  - make: LEXUS
+    model: "ES350"
+    to:
+      - "ES"
+  - make: LEXUS
+    model: "ES HYBRID"
+    to:
+      - "ES"
+  - make: LEXUS
+    model: "GS300"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS 350"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS400"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS430"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS450H"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS460"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GS HYBRID"
+    to:
+      - "GS"
+  - make: LEXUS
+    model: "GX460"
+    to:
+      - "GX"
+  - make: LEXUS
+    model: "GX470"
+    to:
+      - "GX"
+  - make: LEXUS
+    model: "HS 250 HYBRID"
+    to:
+      - "HS"
+  - make: LEXUS
+    model: "IS200T"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS 250"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS 250C"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS 300"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS 350"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS 350C"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "IS F"
+    to:
+      - "IS"
+  - make: LEXUS
+    model: "LC500"
+    to:
+      - "LC"
+  - make: LEXUS
+    model: "LS400"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS430"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS460"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS460L"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS500"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS600HL"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LS HYBRID"
+    to:
+      - "LS"
+  - make: LEXUS
+    model: "LX470"
+    to:
+      - "LX"
+  - make: LEXUS
+    model: "LX570"
+    to:
+      - "LX"
+  - make: LEXUS
+    model: "NX200"
+    to:
+      - "NX"
+  - make: LEXUS
+    model: "NX200T"
+    to:
+      - "NX"
+  - make: LEXUS
+    model: "NX300"
+    to:
+      - "NX"
+  - make: LEXUS
+    model: "NX HYBRID"
+    to:
+      - "NX"
+  - make: LEXUS
+    model: "RC 200T"
+    to:
+      - "RC"
+  - make: LEXUS
+    model: "RC 350"
+    to:
+      - "RC"
+  - make: LEXUS
+    model: "RC F"
+    to:
+      - "RC"
+  - make: LEXUS
+    model: "RX300"
+    to:
+      - "RX"
+  - make: LEXUS
+    model: "RX330"
+    to:
+      - "RX"
+  - make: LEXUS
+    model: "RX350"
+    to:
+      - "RX"
+  - make: LEXUS
+    model: "RX450H"
+    to:
+      - "RX"
+  - make: LEXUS
+    model: "RX HYBRID"
+    to:
+      - "RX"
+  - make: LEXUS
+    model: "SC430"
+    to:
+      - "SC"
+  - make: LEXUS
+    model: "UX200"
+    to:
+      - "UX"
+  - make: LEXUS
+    model: "UX HYBRID"
+    to:
+      - "UX"
+  - make: MERCEDES-BENZ
+    model: "A 220"
+    to:
+      - "A-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG C32"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG C43"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG C55"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG C63"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG C63S"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG CLA35"
+    to:
+      - "CLA-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG CLA45"
+    to:
+      - "CLA-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG CLS53"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG CLS55"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG CLS63"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG E43"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG E53"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG E55"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG E63"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG E63S"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG G63"
+    to:
+      - "G-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GL63"
+    to:
+      - "GL-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLA45"
+    to:
+      - "GLA-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLB35"
+    to:
+      - "GLB-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLC43"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLC63"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLE43"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLE53"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLE53 4MATIC+"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLE63"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG GLS63"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG ML63"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG S63"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "AMG SL63"
+    to:
+      - "SL-Class"
+  - make: MERCEDES-BENZ
+    model: "B 250E"
+    to:
+      - "B-Class"
+  - make: MERCEDES-BENZ
+    model: "C180"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C200"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C204"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C204.9"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C220"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C230"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C240"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C250"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C280"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C300"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C 300 4MATIC"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C320"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C350"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C350E"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C400"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C450"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "C63"
+    to:
+      - "C-Class"
+  - make: MERCEDES-BENZ
+    model: "CL500"
+    to:
+      - "CL-Class"
+  - make: MERCEDES-BENZ
+    model: "CL55"
+    to:
+      - "CL-Class"
+  - make: MERCEDES-BENZ
+    model: "CL550"
+    to:
+      - "CL-Class"
+  - make: MERCEDES-BENZ
+    model: "CL55 AMG"
+    to:
+      - "CL-Class"
+  - make: MERCEDES-BENZ
+    model: "CL600"
+    to:
+      - "CL-Class"
+  - make: MERCEDES-BENZ
+    model: "CLA250"
+    to:
+      - "CLA-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK320"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK350"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK430"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK500"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLK550"
+    to:
+      - "CLK-Class"
+  - make: MERCEDES-BENZ
+    model: "CLS"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "CLS400"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "CLS 450"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "CLS500"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "CLS550"
+    to:
+      - "CLS-Class"
+  - make: MERCEDES-BENZ
+    model: "E250"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E300"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E320"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E350"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E 350 4MATIC"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E400"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E430"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E 450"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E 450 4MATIC"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E500"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E550"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "E63"
+    to:
+      - "E-Class"
+  - make: MERCEDES-BENZ
+    model: "G500"
+    to:
+      - "G-Class"
+  - make: MERCEDES-BENZ
+    model: "G 550"
+    to:
+      - "G-Class"
+  - make: MERCEDES-BENZ
+    model: "G63"
+    to:
+      - "G-Class"
+  - make: MERCEDES-BENZ
+    model: "GL320"
+    to:
+      - "GL-Class"
+  - make: MERCEDES-BENZ
+    model: "GL350"
+    to:
+      - "GL-Class"
+  - make: MERCEDES-BENZ
+    model: "GL450"
+    to:
+      - "GL-Class"
+  - make: MERCEDES-BENZ
+    model: "GL550"
+    to:
+      - "GL-Class"
+  - make: MERCEDES-BENZ
+    model: "GLA 250"
+    to:
+      - "GLA-Class"
+  - make: MERCEDES-BENZ
+    model: "GLA 250 4MATIC"
+    to:
+      - "GLA-Class"
+  - make: MERCEDES-BENZ
+    model: "GLB 250"
+    to:
+      - "GLB-Class"
+  - make: MERCEDES-BENZ
+    model: "GLB 250 4MATIC"
+    to:
+      - "GLB-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC 300"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC 300 4MATIC"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC 350"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC350E"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLC 350 E 4MATIC"
+    to:
+      - "GLC-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE300D"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 350"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 350 4MATIC"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE350D"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 400"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 400 E"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 450"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 450 4MATIC"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 450E 4MATIC"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLE 580"
+    to:
+      - "GLE-Class"
+  - make: MERCEDES-BENZ
+    model: "GLK204"
+    to:
+      - "GLK-Class"
+  - make: MERCEDES-BENZ
+    model: "GLK250"
+    to:
+      - "GLK-Class"
+  - make: MERCEDES-BENZ
+    model: "GLK350"
+    to:
+      - "GLK-Class"
+  - make: MERCEDES-BENZ
+    model: "GLS 450"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "GLS 450 4MATIC"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "GLS 550"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "GLS580"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "GLS 580 4MATIC"
+    to:
+      - "GLS-Class"
+  - make: MERCEDES-BENZ
+    model: "ML"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML250"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML320"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML350"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML430"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML500"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML55"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML550"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "ML63"
+    to:
+      - "M-Class"
+      - "ML-Class"
+  - make: MERCEDES-BENZ
+    model: "R320"
+    to:
+      - "R-Class"
+  - make: MERCEDES-BENZ
+    model: "R350"
+    to:
+      - "R-Class"
+  - make: MERCEDES-BENZ
+    model: "R500"
+    to:
+      - "R-Class"
+  - make: MERCEDES-BENZ
+    model: "S350"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S400"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S430"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 450"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S500"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 500 4MATIC"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S55"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S550"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S550 4MATIC"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S560"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 560 4MATIC"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 560 E"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 580"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S 580 4MATIC"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S600"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "S63"
+    to:
+      - "S-Class"
+  - make: MERCEDES-BENZ
+    model: "SL500"
+    to:
+      - "SL-Class"
+  - make: MERCEDES-BENZ
+    model: "SL55"
+    to:
+      - "SL-Class"
+  - make: MERCEDES-BENZ
+    model: "SL550"
+    to:
+      - "SL-Class"
+  - make: MERCEDES-BENZ
+    model: "SL600"
+    to:
+      - "SL-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK230"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK250"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK280"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK320"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK350"
+    to:
+      - "SLK-Class"
+  - make: MERCEDES-BENZ
+    model: "SLK55"
+    to:
+      - "SLK-Class"
+  - make: MINI
+    model: "COOPER"
+    to:
+      - "Cooper"
+      - "Hardtop"
+  - make: MINI
+    model: "COOPER COUNTRYMAN"
+    to:
+      - "Countryman"
+  - make: MINI
+    model: "COOPER S"
+    to:
+      - "Cooper"
+      - "Hardtop"
+  - make: RAM
+    model: "PROMASTER"
+    to:
+      - "Promaster 1500"
+      - "Promaster 2500"
+      - "Promaster 3500"
+  - make: SUBARU
+    model: "OUTBACK"
+    to:
+      - "Outback"
+      - "Legacy"
+  - make: SUBARU
+    model: "WRX"
+    to:
+      - "WRX"
+      - "Impreza"
+  - make: TOYOTA
+    model: "MATRIX"
+    to:
+      - "Corolla Matrix"
+  - make: VOLKSWAGEN
+    model: "CC"
+    to:
+      - "CC"
+      - "Passat"
+  - make: VOLKSWAGEN
+    model: "GTI"
+    to:
+      - "GTI"
+      - "Golf GTI"
+      - "Golf"
+  - make: VOLKSWAGEN
+    model: "NEW BEETLE"
+    to:
+      - "Beetle"
