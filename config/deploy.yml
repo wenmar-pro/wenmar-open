@@ -34,6 +34,14 @@ env:
     # Recalls and the other datasets beside the catalog. See "A new shop file"
     # in docs/deploy.md.
     OPEN_SHOP_DATA: /app/data/wenmar-open-shop.sqlite3
+    # Two slots: the container has half a CPU, and each slot is a private
+    # catalog index (a few megabytes) besides its connections. The data
+    # file is read through the page cache, not mapped, so the kernel can
+    # reclaim it under memory pressure.
+    OPEN_CONNECTIONS: "2"
+    # 50,000 pattern rows, and a quarter as many catalog answers (12,500).
+    # The page cache holds the file itself, so this is latency, not I/O.
+    OPEN_VIN_CACHE_ROWS: "50000"
     OPEN_BASE_URL: https://open.wenmarpro.com
     # Shown in the "report an error by email" link. Public by nature.
     OPEN_FEEDBACK_EMAIL: hey@wenmarpro.com

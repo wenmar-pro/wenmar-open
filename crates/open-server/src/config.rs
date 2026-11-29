@@ -38,7 +38,9 @@ pub struct Config {
     pub connections: usize,
     /// `OPEN_VIN_CACHE_ROWS`: how many pattern rows of the data file are
     /// kept between VIN decodes, shared by every connection. About 190
-    /// bytes each. Default 200,000; 0 turns the cache off.
+    /// bytes each. Default 200,000; 0 turns the cache off. The selection
+    /// cache follows at a quarter as many answers, so this setting lowers
+    /// both.
     pub vin_cache_rows: usize,
     /// `OPEN_TRUSTED_PROXIES`: how many reverse proxies in front of the
     /// server add to `X-Forwarded-For`. Default 0: the header is ignored.

@@ -2,7 +2,7 @@
 //! is left exactly as it was.
 
 use wenmar_open_db::{Db, DbError};
-use wenmar_vehicles::{Scope, Source};
+use wenmar_vehicles::{Scope, Source, Value};
 
 use crate::common;
 
@@ -154,11 +154,27 @@ async fn opening_the_data_file_does_not_hold_up_the_runtime() {
 }
 
 #[tokio::test]
+async fn the_data_file_is_not_mapped_into_the_process() {
+    // Mapped pages are counted in the process's resident set and, in a
+    // container, as active file cache: mapping the whole 160 MB data file
+    // made a 256 MB container look full. The operating system's page cache
+    // already holds the file for every reader, so read through it and let
+    // SQLite keep its own small cache instead.
+    let fixture = common::data_file();
+    let db = Db::open(&fixture.path(), 1).await.unwrap();
+    let rows = db
+        .run(|worker| worker.source.query("PRAGMA mmap_size", &[]).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(rows[0][0], Value::Integer(0), "{rows:?}");
+}
+
+#[tokio::test]
 async fn the_mmap_pragma_never_breaks_reading() {
     // SQLite never errors on mmap_size: it silently falls back. Setting it
-    // to -1 after opening asks for no mapping at all — the shape of "this
-    // platform will not map it" — and reading must go on exactly as it
-    // did, because the pragma may never be the reason a data file fails.
+    // to -1 after opening asks for the largest mapping SQLite allows, the
+    // opposite of what this crate sets, and reading must go on exactly as
+    // it did: the pragma may never be the reason a data file fails.
     let fixture = common::data_file();
     let db = Db::open(&fixture.path(), 1).await.unwrap();
     assert!(

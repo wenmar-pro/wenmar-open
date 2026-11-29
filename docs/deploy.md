@@ -6,7 +6,7 @@ This is the procedure for putting Wenmar Open on the internet and keeping it up 
 
 - One container, `wenmar-open`, on the same server as `app.wenmarpro.com`.
 - The Kamal proxy already on that server terminates TLS and routes `open.wenmarpro.com` to it.
-- The container is limited to half a CPU and 256 MB of memory. It uses about 125 MB.
+- The container is limited to half a CPU and 256 MB of memory. Its working set is about 70 MB; the rest of the 256 MB fills with file cache, which the kernel reclaims under pressure.
 - The image holds the server binary and two data files: the data file (VIN patterns and the catalog) and the shop file (recalls, bulletins and the other datasets) that was built against it. It is the full shop file of a release, not the smaller one people download. There is no volume and no database to back up. Its one secret is the GitHub token of the feedback form, which `.kamal/secrets` fetches from Bitwarden Secrets Manager at deploy time: set `BWS_ACCESS_TOKEN` in the shell that runs `kamal deploy`.
 
 ## Before the first deploy
@@ -61,7 +61,7 @@ Do these once.
 
 ```bash
 docker build --build-arg DATA_VERSION=2026.09 --build-arg SHOP_VERSION=2026.10.12 -t wenmar-open:local .
-docker run --rm -p 3999:3000 --cpus 0.5 --memory 256m wenmar-open:local
+docker run --rm -p 3999:3000 --cpus 0.5 --memory 256m -e OPEN_CONNECTIONS=2 -e OPEN_VIN_CACHE_ROWS=50000 wenmar-open:local
 ```
 
 The build ends by opening both files; it fails if either is missing or was built for another schema version, or if the shop file was matched against another data file. In a second terminal:
@@ -75,7 +75,7 @@ curl -s -o /dev/null -w '%{http_code}\n' 'http://localhost:3999/v1/recalls?q=air
 docker stats --no-stream
 ```
 
-`/v1/meta` lists `recalls_us`, `recalls_ca` and `bulletins` under `datasets`. If `bulletins` is not there, the image was built around an offline file: run `bin/shop-pull` again and rebuild. `docker stats` after those requests is the first measurement of the server's memory with a shop file: before it had one it used about 125 MB of the 256 MB it is allowed. If it shows more than 200 MB, set `OPEN_CONNECTIONS: "2"` under `env.clear` in `config/deploy.yml` before deploying, and write the figure down here.
+`/v1/meta` lists `recalls_us`, `recalls_ca` and `bulletins` under `datasets`. If `bulletins` is not there, the image was built around an offline file: run `bin/shop-pull` again and rebuild. `docker stats` after those requests is the first measurement. With the values above the process working set is about 70 MB; `docker stats` may show more because it counts active file cache, which the kernel can reclaim. Expect roughly 60–120 MB; the rest of the container's memory is reclaimable page cache, not heap. If `docker stats` shows more than 160 MB, lower `OPEN_VIN_CACHE_ROWS` and, if needed, `OPEN_CONNECTIONS` under `env.clear` in `config/deploy.yml` (and pass the same values to `docker run` above), and write the figure down here.
 
 Stop it with Ctrl-C.
 
@@ -281,21 +281,21 @@ The same holds for a deploy that changes the server and not the data. The `ETag`
 
 - **The new container does not become healthy.** Kamal leaves the previous one serving. `kamal app logs` shows why; the usual cause is a data file of the wrong schema version, or a shop file that was matched against another data file, either of which the image build should already have refused.
 - **A bad release is live.** `kamal rollback <version>` returns to an earlier image; `kamal app containers` lists the versions on the server.
-- **The container is killed for memory.** Set `OPEN_CONNECTIONS: "2"` under `env.clear` in `config/deploy.yml` and deploy. Each slot keeps its own copy of the list of makes, and a slot holds two connections.
+- **The container is killed for memory.** Set `OPEN_CONNECTIONS: "1"` under `env.clear` in `config/deploy.yml` and deploy. The caches are bounded and small at production settings (roughly 10 MB of pattern rows and 4–6 MB of answers), so a kill points at request concurrency or one large response, not cache growth. If it still happens, set `OPEN_VIN_CACHE_ROWS: "0"`, which saves the rest of the cache.
 - **A flood of traffic.** The container's limits protect the product, but the traffic still arrives at the product's address. Put a CDN in front of `open.wenmarpro.com`, or move the service to its own server. Neither needs a code change; with a CDN in front, set `OPEN_TRUSTED_PROXIES` to `2`.
 
 ## Settings
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `OPEN_DATA` | none | Path of the data file. Required. |
+| `OPEN_DATA` | none | Path of the data file. Required. It is read through the operating system's page cache, not memory-mapped, so its pages are reclaimable in a container. |
 | `OPEN_SHOP_DATA` | none | Path of the shop file: recalls and the other datasets beside the catalog. Optional. When set, the file must have been built against the data file in `OPEN_DATA`, or the server does not start. |
 | `PORT` | `3000` | Port to listen on. |
 | `OPEN_BASE_URL` | `https://open.wenmarpro.com` | The public address, used in links. |
 | `OPEN_TRUSTED_PROXIES` | `0` | Reverse proxies in front that add to `X-Forwarded-For`. `1` in production. |
 | `OPEN_RATE_LIMIT` | `600` | Requests one address may make in a minute. |
-| `OPEN_CONNECTIONS` | `4` | Connection slots. Each holds two read-only connections to the data file, so `4` is eight. |
-| `OPEN_VIN_CACHE_ROWS` | `200000` | Pattern rows of the data file kept between VIN decodes, shared by every slot. A VIN whose rows are kept decodes with no query. A row takes about 190 bytes, so the default is about 40 MB. `0` turns the cache off. Lower it before lowering `OPEN_CONNECTIONS` if the container is short of memory. |
+| `OPEN_CONNECTIONS` | `4` | Connection slots. Each holds two read-only connections to the data file and builds its own catalog index, a few megabytes. Production uses `2`; with two slots, a batch of VINs is decoded on one connection at a time. |
+| `OPEN_VIN_CACHE_ROWS` | `200000` | Pattern rows of the data file kept between VIN decodes, shared by every slot. A VIN whose rows are kept decodes with no query. A row takes about 190 bytes. The selection cache follows at a quarter as many answers, so this lowers both. `0` turns the cache off. Production uses `50000`: about 10 MB of rows and 12,500 answers. |
 | `OPEN_FEEDBACK_EMAIL` | none | Where "Report an error by email" sends mail. Unset: no email link is shown. |
 | `OPEN_GITHUB_REPO` | `wenmar-pro/wenmar-open` | The repository "Report an error on this page" opens an issue in, as `owner/name`. |
 | `OPEN_GITHUB_TOKEN` | none | A fine-grained GitHub token with only "Issues: read and write" on `OPEN_GITHUB_REPO`. Set: `/feedback` files issues. Unset: it shows links. A secret: never write it in `config/deploy.yml`. |

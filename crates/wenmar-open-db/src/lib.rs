@@ -18,10 +18,10 @@
 //! The second argument of [`Db::open`] counts pool slots, not connections.
 //! Each slot holds two read-only connections — one for the catalog, one
 //! for [`Worker::source`] — plus one while the file's `meta` table is
-//! read. All of them map the same file pages, one shared OS mapping, not a
-//! copy each; where the platform cannot map the file, each connection
-//! falls back to its own SQLite page cache (about 2 MiB by default), and
-//! that is what a larger slot count really costs.
+//! read. All of them read the file through the operating system's page
+//! cache, which is shared, not a copy each; each connection also keeps
+//! SQLite's own page cache (about 2 MiB by default), and that plus the
+//! catalog index built for each slot is what a larger slot count costs.
 //!
 //! ```no_run
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {

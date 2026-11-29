@@ -55,11 +55,22 @@ pub enum DbError {
 ///
 /// `NO_MUTEX` because SQLite's own mutexes protect a connection shared by
 /// nothing, and this crate's pool gives each query a connection of its own.
+///
+/// The file is read repeatedly, but it is not mapped into the process.
+/// Mapped pages count in the process's resident set and, in a container,
+/// as active file cache: mapping the whole data file made a 256 MB
+/// container look full. The operating system's page cache already holds
+/// the file and is shared by every reader, and reading through it costs
+/// very little (about 0.73 ms a VIN with no cache, against 0.69 ms
+/// mapped). Each connection keeps SQLite's own page cache instead, about
+/// 2 MiB by default.
 fn read_only(path: &Path) -> Result<Connection, rusqlite::Error> {
-    Connection::open_with_flags(
+    let connection = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
-    )
+    )?;
+    connection.pragma_update(None, "mmap_size", 0_i64)?;
+    Ok(connection)
 }
 
 /// A connection with the catalog that reads through it.
@@ -78,26 +89,34 @@ pub(crate) struct Caches {
     pub(crate) selections: Arc<SelectionCache>,
 }
 
-/// Catalog entries a pool holds: each is a few hundred bytes.
-const SELECTIONS_HELD: usize = 50_000;
+/// Catalog answers held for every four pattern rows the VIN cache holds.
+/// An answer is a few hundred bytes, so the two caches grow together and
+/// `OPEN_VIN_CACHE_ROWS` lowers both: 200,000 pattern rows hold 50,000
+/// answers, and 50,000 hold 12,500.
+const PATTERN_ROWS_PER_SELECTION: usize = 4;
+
+/// How many catalog answers a pool holds for `pattern_rows` pattern rows.
+/// Zero turns both caches off.
+fn selection_entries(pattern_rows: usize) -> usize {
+    if pattern_rows == 0 {
+        0
+    } else {
+        (pattern_rows / PATTERN_ROWS_PER_SELECTION).max(1)
+    }
+}
 
 impl Caches {
     fn new(pattern_rows: usize) -> Caches {
-        let selections = if pattern_rows == 0 {
-            0
-        } else {
-            SELECTIONS_HELD
-        };
         Caches {
             vin: Arc::new(VinCache::new(pattern_rows)),
-            selections: Arc::new(SelectionCache::new(selections)),
+            selections: Arc::new(SelectionCache::new(selection_entries(pattern_rows))),
         }
     }
 }
 
 impl Worker {
-    /// Blocks. Opens the data file read-only, asks SQLite to map it, and
-    /// reads the makes, aliases, vehicle types and year range.
+    /// Blocks. Opens the data file read-only and reads the makes, aliases,
+    /// vehicle types and year range.
     ///
     /// A worker is two read-only connections: the catalog holds one of its
     /// own. `rusqlite::Connection` may not be shared between threads, so
@@ -117,21 +136,10 @@ impl Worker {
 /// Prepared statements kept by each connection.
 const STATEMENTS_KEPT: usize = 128;
 
-/// Opens one read-only connection to the data file and asks SQLite to map
-/// it. Blocking.
-///
-/// The data file is read-only and read repeatedly, so map it rather than
-/// copying pages through the buffer cache. The value is the file's length;
-/// SQLite maps on demand and the mapping is shared by every connection in
-/// the pool. A filesystem that cannot map it ignores the pragma.
+/// Opens one read-only connection to the data file, with the prepared
+/// statements a VIN and the catalog need. Blocking.
 fn open_source(path: &Path) -> Result<SqliteSource, DbError> {
     let connection = read_only(path).map_err(|error| DbError::Read(error.into()))?;
-    let length = std::fs::metadata(path)
-        .map_err(|error| DbError::Read(error.into()))?
-        .len();
-    connection
-        .pragma_update(None, "mmap_size", i64::try_from(length).unwrap_or(i64::MAX))
-        .map_err(|error| DbError::Read(error.into()))?;
     // A VIN's statements differ by how many ids they list, and the catalog
     // has its own: more than the 16 rusqlite keeps by default.
     connection.set_prepared_statement_cache_capacity(STATEMENTS_KEPT);
@@ -214,9 +222,11 @@ impl Db {
     /// The argument counts slots, not connections: each slot holds two
     /// read-only connections, one for the catalog and one for
     /// [`Worker::source`], and one more is opened while the file's `meta`
-    /// table is read. All of them map the same file pages, one shared OS
-    /// mapping; where the platform cannot map the file, each connection
-    /// falls back to its own SQLite page cache (about 2 MiB by default).
+    /// table is read. All of them read the file through the operating
+    /// system's page cache, which is shared; each connection also keeps
+    /// SQLite's own page cache, about 2 MiB by default. A slot is
+    /// therefore mostly the private catalog index it builds, a few
+    /// megabytes.
     ///
     /// Refuses a file that is missing, has no `meta` table, or was built for
     /// another schema version.
@@ -225,8 +235,9 @@ impl Db {
     }
 
     /// The same as [`Db::open`], with a VIN cache that holds at most
-    /// `pattern_rows` pattern rows (see [`VinCache`]). Zero turns caching
-    /// off: every decode reads the data file.
+    /// `pattern_rows` pattern rows (see [`VinCache`]). The selection cache
+    /// follows at a quarter as many answers. Zero turns both off: every
+    /// decode reads the data file.
     pub async fn open_with_cache(
         path: &Path,
         connections: usize,
@@ -346,5 +357,22 @@ impl Db {
         })
         .await
         .map_err(|_| DbError::Stopped)?
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::selection_entries;
+
+    #[test]
+    fn the_selection_cache_follows_the_vin_cache() {
+        // The default: 200,000 pattern rows and 50,000 answers.
+        assert_eq!(selection_entries(200_000), 50_000);
+        // Lowering OPEN_VIN_CACHE_ROWS must lower this cache too.
+        assert_eq!(selection_entries(50_000), 12_500);
+        // A pool that holds one schema still holds an answer.
+        assert_eq!(selection_entries(1), 1);
+        // Zero turns caching off.
+        assert_eq!(selection_entries(0), 0);
     }
 }
