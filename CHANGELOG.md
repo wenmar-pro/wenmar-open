@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
 ### Added
 
 - `bin/check-data` (`mise run check-data`) builds the shop file's curated datasets against the newest data file, so a job or hand-written record that names a model year the catalog no longer has fails before a release. CI runs it against the newest released data file, and the data release runs it against the new catalog before publishing.
