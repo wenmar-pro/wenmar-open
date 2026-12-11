@@ -17,7 +17,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use wenmar_vin::{Element, EngineRow, Pattern, SpecRow, Vin, pattern};
+use wenmar_vin::{DefaultRow, Element, EngineRow, Pattern, SpecRow, Vin, pattern};
 
 use crate::bounded::Bounded;
 use crate::source::{Source, SourceError, Value};
@@ -113,6 +113,7 @@ struct Inner {
     patterns: Bounded<i64, Arc<Vec<Held>>>,
     engines: Bounded<String, Arc<Vec<EngineRow>>>,
     specs: Bounded<(String, i64, u16), Arc<Vec<SpecRow>>>,
+    defaults: Bounded<i64, Arc<Vec<DefaultRow>>>,
 }
 
 /// What a cache holds, for a status page or a test.
@@ -161,6 +162,7 @@ impl VinCache {
                 patterns: Bounded::new(pattern_rows),
                 engines: Bounded::new(small),
                 specs: Bounded::new(pattern_rows / SPEC_ROWS_PER_PATTERN_ROW),
+                defaults: Bounded::new(small),
             }),
         }
     }
@@ -328,6 +330,17 @@ impl<S: Source> Lookup<S> for VinCache {
         drop(inner);
         found.extend(loaded);
         Ok(found)
+    }
+
+    fn defaults(&self, source: &S, vehicle_type_id: i64) -> Result<Vec<DefaultRow>, SourceError> {
+        if let Some(held) = self.lock().defaults.get(&vehicle_type_id) {
+            return Ok(held.as_ref().clone());
+        }
+        let rows = Lookup::<S>::defaults(&Direct, source, vehicle_type_id)?;
+        self.lock()
+            .defaults
+            .insert(vehicle_type_id, Arc::new(rows.clone()), 1);
+        Ok(rows)
     }
 
     fn makes(&self, source: &S, wmi: &str) -> Result<BTreeSet<i64>, SourceError> {

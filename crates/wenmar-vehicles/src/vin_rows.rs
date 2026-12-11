@@ -9,8 +9,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::source::{Source, SourceError, Value};
 use wenmar_vin::{
-    DataError, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, Vin, VinData,
-    model_year, pattern,
+    DataError, DefaultRow, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, Vin,
+    VinData, model_year, pattern,
 };
 
 /// vPIC's ids for the two elements whose rows lead to more rows.
@@ -29,6 +29,10 @@ pub(crate) const SCHEMAS_SQL: &str = "
 SELECT schema_id, year_from, year_to FROM wmi_schema WHERE wmi = ?1";
 
 pub(crate) const MAKES_SQL: &str = "SELECT make_id FROM wmi_make WHERE wmi = ?1";
+
+pub(crate) const DEFAULTS_SQL: &str = "
+SELECT element_id, attribute, value FROM default_value
+WHERE vehicle_type_id = ?1 ORDER BY element_id";
 
 /// The specification schemas that list a model (`?1`), with the make and
 /// vehicle type each is for.
@@ -62,6 +66,8 @@ pub struct VinRows {
     engines: HashMap<String, Vec<EngineRow>>,
     /// Model id and model year to the specification rows.
     specs: HashMap<(i64, u16), Vec<SpecRow>>,
+    /// The per-vehicle-type defaults of the manufacturer's type.
+    defaults: Vec<DefaultRow>,
 }
 
 fn shape(table: &'static str) -> SourceError {
@@ -136,6 +142,9 @@ pub(crate) trait Lookup<S: Source> {
 
     /// The make ids of a manufacturer code.
     fn makes(&self, source: &S, wmi: &str) -> Result<BTreeSet<i64>, SourceError>;
+
+    /// The per-vehicle-type defaults of a vehicle type.
+    fn defaults(&self, source: &S, vehicle_type_id: i64) -> Result<Vec<DefaultRow>, SourceError>;
 
     /// The specification rows of one model in each of `years`.
     fn specs(
@@ -229,6 +238,14 @@ impl<S: Source> Lookup<S> for Direct {
             .collect()
     }
 
+    fn defaults(&self, source: &S, vehicle_type_id: i64) -> Result<Vec<DefaultRow>, SourceError> {
+        source
+            .query(DEFAULTS_SQL, &[vehicle_type_id.into()])?
+            .iter()
+            .map(|row| default_row(row))
+            .collect()
+    }
+
     fn specs(
         &self,
         source: &S,
@@ -242,6 +259,15 @@ impl<S: Source> Lookup<S> for Direct {
     }
 }
 
+/// A row of `SELECT element_id, attribute, value FROM default_value`.
+pub(crate) fn default_row(row: &[Value]) -> Result<DefaultRow, SourceError> {
+    Ok(DefaultRow {
+        element: element(integer(row, 0, "default_value")?),
+        attribute: text(row, 1, "default_value")?,
+        value: text(row, 2, "default_value")?,
+    })
+}
+
 pub(crate) fn manufacturer_row(row: &[Value]) -> Result<ManufacturerRow, SourceError> {
     Ok((
         Manufacturer {
@@ -251,6 +277,7 @@ pub(crate) fn manufacturer_row(row: &[Value]) -> Result<ManufacturerRow, SourceE
             country: optional_text(row, 3),
             vehicle_type: optional_text(row, 4),
             light_vehicle: integer(row, 5, "wmi")? != 0,
+            vehicle_type_id: row.get(6).and_then(Value::integer),
         },
         row.get(6).and_then(Value::integer),
     ))
@@ -347,6 +374,9 @@ pub(crate) fn fetch_with<S: Source, L: Lookup<S>>(
     let wmi = manufacturer.wmi.clone();
     let light = manufacturer.light_vehicle;
 
+    if let Some(type_id) = type_ids.get(&wmi).copied().flatten() {
+        rows.defaults = lookup.defaults(source, type_id)?;
+    }
     rows.schemas = lookup.schemas(source, &wmi)?;
 
     let years = match model_year {
@@ -549,6 +579,10 @@ impl VinData for VinRows {
             .unwrap_or_default())
     }
 
+    fn defaults(&self, _vehicle_type_id: Option<i64>) -> Result<Vec<DefaultRow>, DataError> {
+        Ok(self.defaults.clone())
+    }
+
     fn specs(
         &self,
         _wmi: &str,
@@ -598,6 +632,13 @@ mod tests {
                     .map(|id| vec![Value::Integer(id), Value::Integer(1981), Value::Null])
                     .collect());
             }
+            if sql == DEFAULTS_SQL {
+                return Ok(vec![vec![
+                    Value::Integer(25),
+                    "10".into(),
+                    "Class 1A: 3,000 lb or less (1,360 kg or less)".into(),
+                ]]);
+            }
             Ok(Vec::new())
         }
     }
@@ -621,5 +662,45 @@ mod tests {
         // 250 schema ids in lists of 90, each with the match key after it.
         assert_eq!(patterns, vec![91, 91, 71]);
         assert!(asked.iter().all(|(_, params)| *params <= 100), "{asked:?}");
+    }
+
+    #[test]
+    fn fetch_reads_the_defaults_and_the_decoder_applies_them() {
+        let source = Recording {
+            schemas: 1,
+            asked: RefCell::new(Vec::new()),
+        };
+        let vin = Vin::parse("1GB4K0C89KF100001").unwrap();
+        let rows = fetch(&source, &vin, None, 2026).unwrap();
+        assert_eq!(rows.defaults.len(), 1);
+        assert_eq!(rows.defaults[0].element, Element::Gvwr);
+        let decoded = wenmar_vin::Decoder::new(rows)
+            .decode(
+                "1GB4K0C89KF100001",
+                wenmar_vin::DecodeOptions {
+                    model_year: None,
+                    current_year: Some(2026),
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            decoded.gvwr.as_deref(),
+            Some("Class 1A: 3,000 lb or less (1,360 kg or less)")
+        );
+    }
+
+    #[test]
+    fn a_cached_fetch_asks_for_the_defaults_once() {
+        let source = Recording {
+            schemas: 1,
+            asked: RefCell::new(Vec::new()),
+        };
+        let cache = crate::vin_cache::VinCache::new(100);
+        let vin = Vin::parse("1GB4K0C89KF100001").unwrap();
+        cache.fetch(&source, &vin, None, 2026).unwrap();
+        cache.fetch(&source, &vin, None, 2026).unwrap();
+        let asked = source.asked.borrow();
+        let defaults = asked.iter().filter(|(sql, _)| sql == DEFAULTS_SQL).count();
+        assert_eq!(defaults, 1, "{asked:?}");
     }
 }

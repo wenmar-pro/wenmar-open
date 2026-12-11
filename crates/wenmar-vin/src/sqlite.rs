@@ -5,12 +5,12 @@ use std::path::Path;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, params_from_iter};
 
 use crate::data::{
-    DataError, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData,
+    DataError, DefaultRow, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData,
 };
 
 /// Version of the table layout below. A data file records the version it was
 /// built with, and a mismatch is refused.
-pub const SCHEMA_VERSION: &str = "3";
+pub const SCHEMA_VERSION: &str = "4";
 
 /// The data file's tables. The data build creates the file with this.
 pub const SCHEMA: &str = "
@@ -94,6 +94,14 @@ CREATE TABLE engine_model_row (
     changed_on   TEXT NOT NULL
 );
 CREATE INDEX engine_model_row_name ON engine_model_row (engine_model);
+
+CREATE TABLE default_value (
+    vehicle_type_id INTEGER NOT NULL,
+    element_id      INTEGER NOT NULL,
+    attribute       TEXT NOT NULL,
+    value           TEXT NOT NULL
+);
+CREATE INDEX default_value_type ON default_value (vehicle_type_id);
 ";
 
 /// vPIC's id for the Model element, whose rows also carry the make.
@@ -163,7 +171,7 @@ impl VinData for SqliteData {
         Ok(self
             .connection
             .query_row(
-                "SELECT code, manufacturer, make, country, vehicle_type, light_vehicle
+                "SELECT code, manufacturer, make, country, vehicle_type, light_vehicle, vehicle_type_id
                  FROM wmi WHERE code = ?1",
                 [wmi],
                 |row| {
@@ -174,6 +182,7 @@ impl VinData for SqliteData {
                         country: row.get(3)?,
                         vehicle_type: row.get(4)?,
                         light_vehicle: row.get::<_, i64>(5)? != 0,
+                        vehicle_type_id: row.get(6)?,
                     })
                 },
             )
@@ -256,6 +265,25 @@ impl VinData for SqliteData {
                 attribute: row.get(2)?,
                 value: row.get(3)?,
                 changed_on: row.get(4)?,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    fn defaults(&self, vehicle_type_id: Option<i64>) -> Result<Vec<DefaultRow>, DataError> {
+        let Some(vehicle_type_id) = vehicle_type_id else {
+            return Ok(Vec::new());
+        };
+        let mut statement = self.connection.prepare_cached(
+            "SELECT element_id, attribute, value FROM default_value
+             WHERE vehicle_type_id = ?1 ORDER BY element_id",
+        )?;
+        let rows = statement.query_map([vehicle_type_id], |row| {
+            let element_id: i64 = row.get(0)?;
+            Ok(DefaultRow {
+                element: element_from_id(element_id),
+                attribute: row.get(1)?,
+                value: row.get(2)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)

@@ -26,11 +26,11 @@ const directory = mkdtempSync(join(tmpdir(), "wenmar-open-"));
 after(() => rmSync(directory, { recursive: true, force: true }));
 
 /** The fixture as a data file on disk, at a schema version. */
-function dataFile(name: string, schemaVersion = "3"): string {
+function dataFile(name: string, schemaVersion = "4"): string {
   if (sqlite === undefined) throw new Error("skipped");
   const path = join(directory, name);
   const database = new sqlite.DatabaseSync(path);
-  database.exec(fixtureSql.replace("('schema_version', '3')", `('schema_version', '${schemaVersion}')`));
+  database.exec(fixtureSql.replace("('schema_version', '4')", `('schema_version', '${schemaVersion}')`));
   database.close();
   return path;
 }
@@ -125,7 +125,7 @@ test("openOffline refuses a data file of another schema version before any quest
   await assert.rejects(openOffline({ path }), (error: unknown) => {
     assert.ok(error instanceof WenmarOpenError);
     assert.equal(error.code, "data_invalid");
-    assert.deepEqual(error.details, { schema_version: "2", expected: "3" });
+    assert.deepEqual(error.details, { schema_version: "2", expected: "4" });
     return true;
   });
 });
@@ -140,7 +140,7 @@ test("a data file with only a meta table of another schema version is refused by
   const refused = (error: unknown) => {
     assert.ok(error instanceof WenmarOpenError);
     assert.equal(error.code, "data_invalid");
-    assert.deepEqual(error.details, { schema_version: "2", expected: "3" });
+    assert.deepEqual(error.details, { schema_version: "2", expected: "4" });
     return true;
   };
   await assert.rejects(openOffline({ path }), refused);

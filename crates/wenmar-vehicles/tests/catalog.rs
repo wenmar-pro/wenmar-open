@@ -111,7 +111,7 @@ fn refuses_a_file_of_another_schema_version() {
         .to_string();
     assert_eq!(
         error,
-        "data file has schema version 2, this build reads version 3; rebuild the data file with open-data build"
+        "data file has schema version 2, this build reads version 4; rebuild the data file with open-data build"
     );
     let empty = Connection::open_in_memory().unwrap();
     let error = SqliteSource::from_connection(empty)
@@ -707,6 +707,7 @@ fn decode(wmi: &str, make: &str, vin: &str, patterns: &[(&str, Element, &str)]) 
             make: Some(make.to_owned()),
             country: None,
             vehicle_type: None,
+            vehicle_type_id: None,
             light_vehicle: true,
         })
         .with_schema(wmi, 1, 2016, None);

@@ -39,7 +39,7 @@ fn release(host: &str, version: &str) -> Value {
 /// A release server with data releases 2026.08 and 2026.09 and one release
 /// of the tool itself. `asset` answers the download of 2026.09.
 fn releases(asset: impl Fn() -> Reply + Send + 'static) -> Server {
-    let older = packed("3", "2026.08");
+    let older = packed("4", "2026.08");
     server::serve(move |request: &Seen| {
         let host = request.header("host").unwrap_or_default().to_owned();
         match request.target.as_str() {
@@ -60,7 +60,7 @@ fn releases(asset: impl Fn() -> Reply + Send + 'static) -> Server {
 }
 
 fn good() -> Server {
-    let file = packed("3", "2026.09");
+    let file = packed("4", "2026.09");
     releases(move || Reply::bytes(file.clone()))
 }
 
@@ -155,7 +155,7 @@ fn a_version_can_be_asked_for_and_replaces_the_one_in_place() {
 fn failed_pull(asset: impl Fn() -> Reply + Send + 'static, code: &str, exit: u8) -> Value {
     let server = releases(asset);
     let fixture = common::empty_dir();
-    common::write_data_file(&fixture.file(), "3", "2026.07");
+    common::write_data_file(&fixture.file(), "4", "2026.07");
     let before = std::fs::read(fixture.file()).unwrap();
 
     let run = common::run(&env(&fixture, &server), &["data", "pull"]);
@@ -171,7 +171,7 @@ fn failed_pull(asset: impl Fn() -> Reply + Send + 'static, code: &str, exit: u8)
 
 #[test]
 fn an_interrupted_download_changes_nothing() {
-    let file = packed("3", "2026.09");
+    let file = packed("4", "2026.09");
     let half = file.len() / 2;
     // The connection drops half way through the body.
     let error = failed_pull(
@@ -221,7 +221,7 @@ fn a_download_that_stops_arriving_ends_and_changes_nothing() {
 
     use wenmar_open_cli::pull::{self, Patience};
 
-    let file = packed("3", "2026.09");
+    let file = packed("4", "2026.09");
     // A quarter of the body arrives and then nothing more does.
     let mut part_way = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: application/gzip\r\nContent-Length: {}\r\n\r\n",
@@ -239,7 +239,7 @@ fn a_download_that_stops_arriving_ends_and_changes_nothing() {
             _ => Reply::json(404, &json!({ "message": "Not Found" })),
         });
         let fixture = common::empty_dir();
-        common::write_data_file(&fixture.file(), "3", "2026.07");
+        common::write_data_file(&fixture.file(), "4", "2026.07");
         let before = std::fs::read(fixture.file()).unwrap();
 
         // The pull runs on a thread of its own, so that one which waits
@@ -273,7 +273,7 @@ fn a_download_that_stops_arriving_ends_and_changes_nothing() {
 
 #[test]
 fn a_corrupted_download_changes_nothing() {
-    let file = packed("3", "2026.09");
+    let file = packed("4", "2026.09");
     // Cut short, with a length that agrees.
     let cut = file[..file.len() / 2].to_vec();
     failed_pull(move || Reply::bytes(cut.clone()), "download_failed", 1);
@@ -297,18 +297,18 @@ fn a_corrupted_download_changes_nothing() {
 
 #[test]
 fn a_release_of_another_schema_version_is_refused_and_the_old_file_kept() {
-    let newer = packed("4", "2026.09");
+    let newer = packed("5", "2026.09");
     let error = failed_pull(move || Reply::bytes(newer.clone()), "data_invalid", 11);
     assert_eq!(
         error["error"]["message"],
-        "The downloaded file cannot be used: it has schema version 4 and this build reads version 3."
+        "The downloaded file cannot be used: it has schema version 5 and this build reads version 4."
     );
     assert_eq!(
         error["error"]["details"]["hint"],
         "This data release is for another version of wenmar-open. Update wenmar-open, or name an older release, as in `wenmar-open data pull 2026.08`."
     );
     // A file that says it is another data version than its release.
-    let mislabelled = packed("3", "2026.01");
+    let mislabelled = packed("4", "2026.01");
     let error = failed_pull(
         move || Reply::bytes(mislabelled.clone()),
         "data_invalid",
@@ -499,8 +499,8 @@ fn status_says_what_is_there() {
             "path": fixture.file().display().to_string(),
             "bytes": std::fs::metadata(fixture.file()).unwrap().len(),
             "data_version": "2026.09",
-            "schema_version": "3",
-            "reads_schema_version": "3",
+            "schema_version": "4",
+            "reads_schema_version": "4",
             "vpic_release": "vPICList_lite_2026_09",
             "built_at": "2026-10-01 04:25:57"
         })
@@ -515,7 +515,7 @@ fn status_says_what_is_there() {
             "installed": false,
             "usable": false,
             "path": empty.file().display().to_string(),
-            "reads_schema_version": "3"
+            "reads_schema_version": "4"
         })
     );
     assert!(empty.files().is_empty());
@@ -529,7 +529,7 @@ fn status_says_what_is_there() {
     assert_eq!(status["schema_version"], "2");
     assert_eq!(
         status["problem"],
-        "it has schema version 2 and this build reads version 3"
+        "it has schema version 2 and this build reads version 4"
     );
 
     let terminal = Env {
@@ -540,7 +540,7 @@ fn status_says_what_is_there() {
     assert_eq!(
         run.stdout,
         format!(
-            "The data file at {} cannot be used: it has schema version 2 and this build reads version 3.\nRun `wenmar-open data pull` to replace it.\n",
+            "The data file at {} cannot be used: it has schema version 2 and this build reads version 4.\nRun `wenmar-open data pull` to replace it.\n",
             old.file().display()
         )
     );

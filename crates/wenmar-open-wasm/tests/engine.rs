@@ -59,7 +59,7 @@ fn opening_asks_for_meta_alone_then_for_the_catalog_and_reports_the_versions() {
             "data_version": "2026.09",
             "vpic_release": "vPICList_lite_2026_09",
             "built_at": "2026-10-01 04:25:57",
-            "schema_version": "3",
+            "schema_version": "4",
         } })
     );
 }
@@ -73,11 +73,11 @@ fn a_data_file_of_another_schema_version_is_refused_and_both_versions_are_named(
     assert_eq!(run.answer["error"]["code"], "data_invalid");
     assert_eq!(
         run.answer["error"]["message"],
-        "The data file has schema version 2. This version of wenmar-open reads schema version 3."
+        "The data file has schema version 2. This version of wenmar-open reads schema version 4."
     );
     assert_eq!(
         run.answer["error"]["details"],
-        json!({ "schema_version": "2", "expected": "3" })
+        json!({ "schema_version": "2", "expected": "4" })
     );
     // Nothing but meta was asked for: the tables the catalog reads may not
     // be there in a file of another layout.
@@ -98,7 +98,7 @@ fn a_database_with_no_schema_version_is_not_a_data_file() {
     let connection = Connection::open_in_memory().unwrap();
     connection
         .execute_batch(
-            &common::fixture_sql("3").replace("('schema_version', '3')", "('other', 'x')"),
+            &common::fixture_sql("4").replace("('schema_version', '4')", "('other', 'x')"),
         )
         .unwrap();
     let run = run(&mut Engine::new(), &connection, "open", json!({}));
@@ -118,7 +118,7 @@ fn nothing_that_reads_the_data_is_answered_before_it_is_opened() {
     let mut engine = Engine::new();
     assert_eq!(
         call(&mut engine, json!({ "op": "version" })),
-        json!({ "ok": { "version": env!("CARGO_PKG_VERSION"), "schema_version": "3", "shop_schema_version": "1" } })
+        json!({ "ok": { "version": env!("CARGO_PKG_VERSION"), "schema_version": "4", "shop_schema_version": "1" } })
     );
     for op in [
         "meta",
@@ -395,8 +395,8 @@ fn how_often_each_question_goes_back_to_the_database() {
         (run.steps, run.statements.len())
     };
     // (times the database is gone back to, statements run)
-    assert_eq!(steps("decode", json!({ "vin": KONA })), (7, 15));
-    assert_eq!(steps("decode", json!({ "vin": BUS_LATE })), (4, 5));
+    assert_eq!(steps("decode", json!({ "vin": KONA })), (7, 16));
+    assert_eq!(steps("decode", json!({ "vin": BUS_LATE })), (4, 6));
     assert_eq!(steps("decode", json!({ "vin": common::UNKNOWN })), (1, 1));
     assert_eq!(steps("decode", json!({ "vin": "KM8" })), (0, 0));
     assert_eq!(steps("years", json!({})), (1, 1));

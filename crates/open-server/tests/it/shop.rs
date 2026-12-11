@@ -134,7 +134,7 @@ async fn a_shop_file_that_cannot_be_used_stops_the_server_and_says_why() {
     std::fs::copy(core.path(), core.shop_path()).unwrap();
     let message = refusal(&core).await;
     assert!(
-        message.contains("shop file has schema version 3"),
+        message.contains("shop file has schema version 4"),
         "{message}"
     );
 

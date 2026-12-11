@@ -408,7 +408,7 @@ fn a_data_file_of_another_schema_version_is_refused_and_left_alone() {
     assert_eq!(error["error"]["code"], "data_invalid");
     let message = error["error"]["message"].as_str().unwrap();
     assert!(
-        message.ends_with("it has schema version 2 and this build reads version 3."),
+        message.ends_with("it has schema version 2 and this build reads version 4."),
         "{message}"
     );
     assert_eq!(fixture.files(), ["wenmar-open.sqlite3"]);

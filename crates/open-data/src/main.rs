@@ -333,13 +333,14 @@ fn main() -> Result<()> {
             );
             let summary = build(reader, &out, &info, &curated)?;
             println!(
-                "{}: {} manufacturer codes, {} schema links, {} patterns, {} specification rows, {} engine-model rows",
+                "{}: {} manufacturer codes, {} schema links, {} patterns, {} specification rows, {} engine-model rows, {} default rows",
                 out.display(),
                 summary.manufacturers,
                 summary.schema_links,
                 summary.patterns,
                 summary.spec_rows,
-                summary.engine_rows
+                summary.engine_rows,
+                summary.defaults
             );
             println!(
                 "catalog: {} makes, {} models, {} model-years ({} cars, MPVs and trucks), {} details, {} submodels, {} engines, {} combinations",

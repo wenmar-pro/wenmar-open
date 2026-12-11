@@ -3,7 +3,7 @@
 /// Version of the data file's table layout. It is the same number
 /// `wenmar-vin` checks, kept here so readers that do not link `wenmar-vin`'s
 /// SQLite support can check it too.
-pub const SCHEMA_VERSION: &str = "3";
+pub const SCHEMA_VERSION: &str = "4";
 
 /// vPIC vehicle type ids shown by default: passenger car, truck, and
 /// multipurpose passenger vehicle.

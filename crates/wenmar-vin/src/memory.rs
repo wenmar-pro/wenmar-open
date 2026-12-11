@@ -1,5 +1,5 @@
 use crate::data::{
-    DataError, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData,
+    DataError, DefaultRow, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData,
 };
 
 #[derive(Debug, Clone)]
@@ -27,6 +27,7 @@ pub struct MemoryData {
     patterns: Vec<Pattern>,
     engine_rows: Vec<(String, EngineRow)>,
     spec_rows: Vec<SpecEntry>,
+    default_rows: Vec<(i64, DefaultRow)>,
 }
 
 impl MemoryData {
@@ -105,6 +106,26 @@ impl MemoryData {
                 attribute: value.to_owned(),
                 value: value.to_owned(),
                 changed_on: changed_on.to_owned(),
+            },
+        ));
+        self
+    }
+
+    /// Adds a per-vehicle-type default: the value a vehicle of this type
+    /// gets for `element` when nothing else sets it.
+    pub fn with_default(
+        mut self,
+        vehicle_type_id: i64,
+        element: Element,
+        attribute: &str,
+        value: &str,
+    ) -> Self {
+        self.default_rows.push((
+            vehicle_type_id,
+            DefaultRow {
+                element,
+                attribute: attribute.to_owned(),
+                value: value.to_owned(),
             },
         ));
         self
@@ -235,6 +256,18 @@ impl VinData for MemoryData {
             .collect())
     }
 
+    fn defaults(&self, vehicle_type_id: Option<i64>) -> Result<Vec<DefaultRow>, DataError> {
+        let Some(vehicle_type_id) = vehicle_type_id else {
+            return Ok(Vec::new());
+        };
+        Ok(self
+            .default_rows
+            .iter()
+            .filter(|(stored, _)| *stored == vehicle_type_id)
+            .map(|(_, row)| row.clone())
+            .collect())
+    }
+
     fn specs(
         &self,
         _wmi: &str,
@@ -266,6 +299,7 @@ mod tests {
                 make: Some("Hyundai".to_owned()),
                 country: None,
                 vehicle_type: None,
+                vehicle_type_id: None,
                 light_vehicle: true,
             })
             .with_schema("KM8", 1, 2022, None)

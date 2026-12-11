@@ -18,6 +18,7 @@
 //!         make: Some("Hyundai".to_owned()),
 //!         country: None,
 //!         vehicle_type: None,
+//!         vehicle_type_id: None,
 //!         light_vehicle: true,
 //!     })
 //!     .with_schema("KM8", 1, 2022, None)
@@ -51,7 +52,9 @@ pub mod vin;
 pub mod vpic;
 
 pub use check_digit::CheckDigit;
-pub use data::{DataError, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData};
+pub use data::{
+    DataError, DefaultRow, Element, EngineRow, Manufacturer, Pattern, SchemaRef, SpecRow, VinData,
+};
 pub use decode::{DecodeError, DecodeOptions, Decoder};
 pub use engine::Engine;
 pub use error::{InvalidChar, VinError};

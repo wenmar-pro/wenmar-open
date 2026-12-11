@@ -198,7 +198,7 @@ test("a D1 database gives the same answers, one query for each statement", async
   await client.decodeVin(KONA);
   const before = database.queries;
   await client.decodeVin(KONA);
-  assert.equal(database.queries - before, 15, "statements for one decode");
+  assert.equal(database.queries - before, 16, "statements for one decode");
   assert.ok(before > opening);
 });
 
@@ -320,9 +320,9 @@ test("a data file of another schema version is refused on first use, with both v
   assert.equal(error.code, "data_invalid");
   assert.equal(
     error.message,
-    "The data file has schema version 2. This version of wenmar-open reads schema version 3.",
+    "The data file has schema version 2. This version of wenmar-open reads schema version 4.",
   );
-  assert.deepEqual(error.details, { schema_version: "2", expected: "3" });
+  assert.deepEqual(error.details, { schema_version: "2", expected: "4" });
   // Every later call says the same; none reads past the opening.
   assert.equal((await failure(client.years())).code, "data_invalid");
   // Nothing but meta: a file of another layout may lack every other table.

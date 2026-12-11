@@ -73,7 +73,7 @@
       "both_empty": 473
     },
     "body": {
-      "agree": 480,
+      "agree": 479,
       "differ": [
         "1A9GPEAA4GC596001",
         "JH2VE04J9R5000001",
@@ -95,33 +95,39 @@
       ],
       "missing": [],
       "extra": [
-        "4S9M2A1E9PA569001"
+        "2TUHDH1A2SS000001"
       ],
-      "both_empty": 20
+      "both_empty": 21
     },
     "cylinders": {
-      "agree": 364,
+      "agree": 363,
       "differ": [],
       "missing": [],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 154
     },
     "displacement_cc": {
-      "agree": 435,
+      "agree": 434,
       "differ": [],
       "missing": [],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 83
     },
     "displacement_l": {
-      "agree": 432,
+      "agree": 431,
       "differ": [],
       "missing": [
         "1HFAF1606HA000001",
         "JS1JA13A7SA000001",
         "MLHAR02088A000001"
       ],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 83
     },
     "doors": {
@@ -149,27 +155,29 @@
       "agree": 39,
       "differ": [],
       "missing": [],
-      "extra": [
-        "4S9M2A1E9PA569001"
-      ],
-      "both_empty": 478
+      "extra": [],
+      "both_empty": 479
     },
     "engine_configuration": {
-      "agree": 228,
+      "agree": 227,
       "differ": [
         "JF1AX5310LB000001",
         "JH2SC79J2T3000001",
         "LLPPEMAL5K1000001"
       ],
       "missing": [],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 287
     },
     "engine_model": {
-      "agree": 196,
+      "agree": 195,
       "differ": [],
       "missing": [],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 322
     },
     "esc": {
@@ -187,68 +195,21 @@
       "both_empty": 466
     },
     "fuel": {
-      "agree": 446,
+      "agree": 445,
       "differ": [],
       "missing": [],
       "extra": [
-        "4S9M2A1E9PA569001"
+        "2TUHDH1A2SS000001"
       ],
-      "both_empty": 71
+      "both_empty": 72
     },
     "gvwr": {
-      "agree": 316,
+      "agree": 363,
       "differ": [],
-      "missing": [
-        "1B9ME2010ED828001",
-        "1HFAF1606HA000001",
-        "1HFJD0901HA000001",
-        "4A9ALHHB7TA173001",
-        "538ZXDZ44NC000001",
-        "5F8SS15L0PA000001",
-        "5HD1FYW195Y000001",
-        "9C2SC1408DA000001",
-        "JH2JA5557NY000001",
-        "JH2NC5101MY000001",
-        "JH2SC79J2T3000001",
-        "JH2TE29465F000001",
-        "JH2VE04J9R5000001",
-        "JH3PC2162XF000001",
-        "JH3SC36084D000001",
-        "JK1WA04A88A000001",
-        "JKAVNMA157A000001",
-        "JKAZX4R10MA000001",
-        "JKBAFSF16RA000001",
-        "JS1GR7MA1KA000001",
-        "JS1JA13A7SA000001",
-        "JSLZGCA12VA000001",
-        "KM4GR7JA3GA000001",
-        "L4SKDYDK6N6000001",
-        "L5YPCKPE9H1000001",
-        "LALTE35M1D5000001",
-        "LB2G6AV1XSX000001",
-        "LDUNED0A8J1000001",
-        "LLJBTM102RA000001",
-        "LLPPEMAL5K1000001",
-        "LM1ENGA12FA000001",
-        "LM1GP74B0SA000001",
-        "LM1KXWWC7HA000001",
-        "LPRSJ070X6A000001",
-        "MLCGJ55F2HA000001",
-        "MLHAR02088A000001",
-        "MLHTE4708F4000001",
-        "RFDC533D8NA000001",
-        "RGSATSF19PA000001",
-        "RGSENGA18BA000001",
-        "RGSKXTCC9DA000001",
-        "RLHMC131XHA000001",
-        "RLHRC2201DA000001",
-        "RLHTE27093F000001",
-        "ZDCHF010XDA000001",
-        "ZDCKF0107GA000001",
-        "ZDCPD0616DA000001",
-        "ZDCSC66J6CR000001"
+      "missing": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
       ],
-      "extra": [],
       "both_empty": 154
     },
     "lane_centering": {
@@ -287,7 +248,7 @@
       "both_empty": 0
     },
     "model": {
-      "agree": 507,
+      "agree": 506,
       "differ": [
         "1HFAF1606HA000001",
         "3C41RVNA0FA000001",
@@ -301,9 +262,9 @@
       ],
       "missing": [],
       "extra": [
-        "4S9M2A1E9PA569001"
+        "2TUHDH1A2SS000001"
       ],
-      "both_empty": 1
+      "both_empty": 2
     },
     "park_assist": {
       "agree": 23,
@@ -320,13 +281,13 @@
       "both_empty": 489
     },
     "plant_city": {
-      "agree": 440,
+      "agree": 439,
       "differ": [],
       "missing": [],
       "extra": [
-        "4S9M2A1E9PA569001"
+        "2TUHDH1A2SS000001"
       ],
-      "both_empty": 77
+      "both_empty": 78
     },
     "plant_company": {
       "agree": 183,
@@ -336,22 +297,20 @@
       "both_empty": 335
     },
     "plant_country": {
-      "agree": 454,
+      "agree": 453,
       "differ": [],
       "missing": [],
       "extra": [
-        "4S9M2A1E9PA569001"
+        "2TUHDH1A2SS000001"
       ],
-      "both_empty": 63
+      "both_empty": 64
     },
     "plant_state": {
       "agree": 341,
       "differ": [],
       "missing": [],
-      "extra": [
-        "4S9M2A1E9PA569001"
-      ],
-      "both_empty": 176
+      "extra": [],
+      "both_empty": 177
     },
     "rear_cross_traffic": {
       "agree": 28,
@@ -371,16 +330,16 @@
       "agree": 53,
       "differ": [],
       "missing": [],
-      "extra": [
-        "4S9M2A1E9PA569001"
-      ],
-      "both_empty": 464
+      "extra": [],
+      "both_empty": 465
     },
     "series": {
-      "agree": 182,
+      "agree": 181,
       "differ": [],
       "missing": [],
-      "extra": [],
+      "extra": [
+        "2TUHDH1A2SS000001"
+      ],
       "both_empty": 336
     },
     "tpms": {

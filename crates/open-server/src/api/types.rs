@@ -332,6 +332,9 @@ pub enum AttributeSource {
     /// A specification sheet the manufacturer filed for the make, model and
     /// year, whose conditions the decode met.
     SpecificationSheet,
+    /// A per-vehicle-type default NHTSA gives when nothing else sets the
+    /// value, such as the weight rating of a motorcycle.
+    Default,
 }
 
 /// One attribute of a decode.
@@ -649,6 +652,7 @@ impl VinDecode {
                         vin::AttributeSource::SpecificationSheet => {
                             AttributeSource::SpecificationSheet
                         }
+                        vin::AttributeSource::Default => AttributeSource::Default,
                         _ => AttributeSource::VinPattern,
                     };
                     let attribute = Attribute {
@@ -2460,4 +2464,44 @@ pub struct JobDetail {
     pub excludes: Vec<String>,
     pub related: Vec<JobLink>,
     pub url: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_default_sourced_attribute_is_reported_as_default() {
+        let data = vin::MemoryData::new()
+            .with_manufacturer(vin::Manufacturer {
+                vehicle_type: Some("Motorcycle".to_owned()),
+                vehicle_type_id: Some(1),
+                light_vehicle: false,
+                ..vin::Manufacturer::new("KM8", "Moto Maker")
+            })
+            .with_schema("KM8", 1, 2022, None)
+            .with_pattern(1, "K2***", vin::Element::Model, "Scout")
+            .with_default(
+                1,
+                vin::Element::Gvwr,
+                "10",
+                "Class 1A: 3,000 lb or less (1,360 kg or less)",
+            );
+        let decoded = vin::Decoder::new(data)
+            .decode(
+                "KM8K2CAB4PU001140",
+                vin::DecodeOptions {
+                    model_year: None,
+                    current_year: Some(2026),
+                },
+            )
+            .unwrap();
+        let api = VinDecode::new(decoded, None);
+        let attribute = &api.attributes["GVWR"];
+        assert_eq!(attribute.source, AttributeSource::Default);
+        assert_eq!(
+            serde_json::to_value(attribute).unwrap()["source"],
+            "default"
+        );
+    }
 }

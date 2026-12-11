@@ -589,6 +589,7 @@ mod tests {
             .with_manufacturer(Manufacturer {
                 make: Some("Hyundai".to_owned()),
                 vehicle_type: Some("Multipurpose Passenger Vehicle (MPV)".to_owned()),
+                vehicle_type_id: Some(7),
                 ..Manufacturer::new("KM8", "HYUNDAI MOTOR CO")
             })
             .with_schema("KM8", 1, 2022, None)
@@ -753,6 +754,39 @@ mod tests {
         assert_eq!(outcome(&report, "wheel_size_front"), AGREE);
         assert_eq!(outcome(&report, "seats"), DIFFER);
         assert_eq!(report.fields["traction_control"].missing, vec![KONA]);
+    }
+
+    #[test]
+    fn a_default_gvwr_agrees_instead_of_missing() {
+        // A motorcycle maker: no pattern sets a weight rating, but the
+        // per-vehicle-type default does, as NHTSA's own answer has it.
+        let motorcycle = MemoryData::new()
+            .with_manufacturer(Manufacturer {
+                vehicle_type: Some("Motorcycle".to_owned()),
+                vehicle_type_id: Some(1),
+                light_vehicle: false,
+                ..Manufacturer::new("KM8", "HYUNDAI MOTOR CO")
+            })
+            .with_schema("KM8", 1, 2022, None)
+            .with_pattern(1, "K2***", Element::Model, "Kona")
+            .with_default(
+                1,
+                Element::Gvwr,
+                "10",
+                "Class 1A: 3,000 lb or less (1,360 kg or less)",
+            );
+        let report = run(
+            motorcycle,
+            &fixtures(&[(
+                KONA,
+                &[
+                    ("Model", "Kona"),
+                    ("GVWR", "Class 1A: 3,000 lb or less (1,360 kg or less)"),
+                ],
+            )]),
+        );
+        assert_eq!(outcome(&report, "gvwr"), AGREE);
+        assert_eq!(outcome(&report, "model"), AGREE);
     }
 
     #[test]

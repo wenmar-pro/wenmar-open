@@ -37,10 +37,10 @@ To find which trims and engines go together, the build works through every combi
 ## Look something up
 
 ```bash
-cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.10.sqlite3 makes --year 2019
-cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.10.sqlite3 engines --make ford --model f-150 --year 2019
-cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.10.sqlite3 search 2019 civic si
-cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.10.sqlite3 vin 1HGCM82633A004352
+cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.11.sqlite3 makes --year 2019
+cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.11.sqlite3 engines --make ford --model f-150 --year 2019
+cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.11.sqlite3 search 2019 civic si
+cargo run --release -p open-data -- catalog --data data/build/wenmar-open-2026.11.sqlite3 vin 1HGCM82633A004352
 ```
 
 Add `--scope all` to include trailers, motorcycles, buses and the rest, or `--scope 6` for one vPIC vehicle type.
@@ -48,7 +48,7 @@ Add `--scope all` to include trailers, motorcycles, buses and the rest, or `--sc
 ## Check against NHTSA
 
 ```bash
-cargo run --release -p open-data -- catalog-parity --data data/build/wenmar-open-2026.10.sqlite3
+cargo run --release -p open-data -- catalog-parity --data data/build/wenmar-open-2026.11.sqlite3
 ```
 
 This compares the catalog's models with NHTSA's recorded lists. Names are compared without regard to case. It fails when:
@@ -62,13 +62,13 @@ When the check prints such models, record the lists again (below) so they are co
 
 ## Known differences
 
-As of the 2026.10 data and 144 make-years recorded on 2026-11-10: 2,853 models agree, and none is missing from the catalog or extra.
+As of the 2026.11 data and 144 make-years recorded on 2026-11-10: 2,853 models agree, and none is missing from the catalog or extra.
 
 ## Refresh
 
 ```bash
 python3 tools/catalog/record.py data/catalog/nhtsa-models.json
-cargo run --release -p open-data -- catalog-parity --data data/build/wenmar-open-2026.10.sqlite3 --update-baseline
+cargo run --release -p open-data -- catalog-parity --data data/build/wenmar-open-2026.11.sqlite3 --update-baseline
 ```
 
 Recording makes 144 requests to NHTSA's API, one a second. Read every difference before committing a new baseline.

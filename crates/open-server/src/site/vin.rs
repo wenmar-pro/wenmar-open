@@ -608,6 +608,7 @@ mod tests {
                 make: Some("Hyundai".to_owned()),
                 country: Some("South Korea".to_owned()),
                 vehicle_type: None,
+                vehicle_type_id: None,
                 light_vehicle: true,
             })
             .with_schema("KM8", 1, 2022, None);

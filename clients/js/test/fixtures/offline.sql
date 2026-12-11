@@ -78,7 +78,15 @@ CREATE TABLE engine_model_row (
     changed_on   TEXT NOT NULL
 );
 CREATE INDEX engine_model_row_name ON engine_model_row (engine_model);
-INSERT INTO meta VALUES ('schema_version', '3');
+
+CREATE TABLE default_value (
+    vehicle_type_id INTEGER NOT NULL,
+    element_id      INTEGER NOT NULL,
+    attribute       TEXT NOT NULL,
+    value           TEXT NOT NULL
+);
+CREATE INDEX default_value_type ON default_value (vehicle_type_id);
+INSERT INTO meta VALUES ('schema_version', '4');
 
 INSERT INTO meta VALUES
   ('data_version', '2026.09'),

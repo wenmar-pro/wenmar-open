@@ -314,7 +314,7 @@ fn a_data_file_that_cannot_be_used_gives_way_to_the_api_and_says_so() {
     assert_eq!(
         run.stderr,
         format!(
-            "note: The data file at {} cannot be used: it has schema version 2 and this build reads version 3. Using the API at {}. Run `wenmar-open data pull` to replace it.\n",
+            "note: The data file at {} cannot be used: it has schema version 2 and this build reads version 4. Using the API at {}. Run `wenmar-open data pull` to replace it.\n",
             fixture.file().display(),
             server.url()
         )

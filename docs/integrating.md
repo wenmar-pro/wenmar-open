@@ -57,7 +57,7 @@ The fields most applications read:
 | `BatteryKWh`, `BatteryType`, `ChargerLevel`, `EVDriveUnit` | under `electric` |
 | `KeylessIgnition`, `LowerBeamHeadlampLightSource`, `AdaptiveDrivingBeam` | `safety.keyless_ignition`, `safety.headlamp_light_source`, `safety.adaptive_driving_beam` |
 | `Note`, `OtherEngineInfo` and the other notes | `notes`, each once |
-| Any element at all | `attributes.<NHTSA code>`: `{ "name", "value", "source" }`, where `source` is `vin_pattern`, `engine_model` or `specification_sheet` |
+| Any element at all | `attributes.<NHTSA code>`: `{ "name", "value", "source" }`, where `source` is `vin_pattern`, `engine_model`, `specification_sheet` or `default` |
 
 A decode also has `year_conclusive`, `false` when position 10 of the VIN leaves two model years possible and the data does not settle which; `body_style`, the body in one word such as `suv` or `pickup`; and `generation`, the redesign of the model the year belongs to, from corgi-rs's table, where the table lists the model.
 

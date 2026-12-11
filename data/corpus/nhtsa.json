@@ -1,5 +1,5 @@
 {
- "recorded": "2026-11-10",
+ "recorded": "2026-12-11",
  "recorded_year": 2026,
  "source": "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVINValuesBatch/",
  "vins": {
@@ -4602,32 +4602,10 @@
    "VehicleType": "MULTIPURPOSE PASSENGER VEHICLE (MPV)"
   },
   "2TUHDH1A2SS000001": {
-   "BodyClass": "Bus",
-   "BrakeSystemType": "Air",
-   "BusType": "Transit Bus",
-   "DisplacementCC": "12700.0",
-   "DisplacementCI": "775.00155000310",
-   "DisplacementL": "12.7",
-   "EngineConfiguration": "In-Line",
-   "EngineCycles": "4",
-   "EngineCylinders": "6",
-   "EngineHP": "330",
-   "EngineHP_to": "500",
-   "EngineManufacturer": "DDEC",
-   "EngineModel": "Series 60",
-   "ErrorCode": "0",
-   "FuelTypePrimary": "Diesel",
-   "GVWR": "Class 8: 33,001 lb and above (14,969 kg and above)",
+   "ErrorCode": "8",
    "Make": "MOTOR COACH INDUSTRIES",
    "Manufacturer": "TRI-STAR INDUSTRIES LIMITED",
-   "Model": "102B3 Intercity",
    "ModelYear": "2025",
-   "Note": "All other models excluding Crusader II, Renaissance, G Series, F Series, & J Series",
-   "OtherBusInfo": "TMC MODEL",
-   "OtherEngineInfo": "350/370HP",
-   "PlantCity": "SAHAGUN",
-   "PlantCountry": "MEXICO",
-   "Series": "MCI",
    "VehicleType": "BUS"
   },
   "2WLWBNDC8MP000001": {

@@ -194,7 +194,7 @@ fn refuses_what_it_cannot_build_from_and_leaves_no_file() {
     assert!(
         build(&old, "2026.10.12")
             .unwrap_err()
-            .ends_with("has schema version 2, this build reads version 3")
+            .ends_with("has schema version 2, this build reads version 4")
     );
     assert!(!scratch.out().exists());
 

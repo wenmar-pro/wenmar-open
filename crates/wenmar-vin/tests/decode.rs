@@ -15,6 +15,7 @@ fn data() -> MemoryData {
             make: Some("Hyundai".to_owned()),
             country: Some("South Korea".to_owned()),
             vehicle_type: Some("Multipurpose Passenger Vehicle (MPV)".to_owned()),
+            vehicle_type_id: Some(7),
             light_vehicle: true,
         })
         .with_schema("KM8", 1, 2022, None)
@@ -229,6 +230,7 @@ fn the_other_thirty_year_cycle_is_used_when_only_it_has_data() {
             make: None,
             country: None,
             vehicle_type: None,
+            vehicle_type_id: None,
             light_vehicle: true,
         })
         .with_schema("KM8", 3, 1990, Some(1995))
@@ -305,6 +307,7 @@ fn the_six_character_manufacturer_code_is_tried_first() {
             make: None,
             country: None,
             vehicle_type: None,
+            vehicle_type_id: None,
             light_vehicle: true,
         })
         .with_manufacturer(Manufacturer {
@@ -313,6 +316,7 @@ fn the_six_character_manufacturer_code_is_tried_first() {
             make: Some("Small".to_owned()),
             country: None,
             vehicle_type: None,
+            vehicle_type_id: None,
             light_vehicle: true,
         });
     let decoded = Decoder::new(low_volume)
@@ -350,6 +354,90 @@ fn the_default_options_use_the_clock() {
         .decode(KONA, DecodeOptions::default())
         .unwrap();
     assert_eq!(decoded.year, Some(2023));
+}
+
+/// A motorcycle maker (vehicle type 1), with schema 1 from 2022.
+fn motorcycle() -> MemoryData {
+    let maker = Manufacturer {
+        vehicle_type: Some("Motorcycle".to_owned()),
+        vehicle_type_id: Some(1),
+        light_vehicle: false,
+        ..Manufacturer::new("KM8", "Moto Maker")
+    };
+    MemoryData::new()
+        .with_manufacturer(maker)
+        .with_schema("KM8", 1, 2022, None)
+        .with_pattern(1, "K2***", Element::Model, "Scout")
+}
+
+const CLASS_1A: &str = "Class 1A: 3,000 lb or less (1,360 kg or less)";
+
+#[test]
+fn a_motorcycle_gets_the_default_gvwr_when_no_pattern_sets_one() {
+    let decoded = decode(motorcycle().with_default(1, Element::Gvwr, "10", CLASS_1A));
+    assert_eq!(decoded.gvwr.as_deref(), Some(CLASS_1A));
+    let json = serde_json::to_value(&decoded).unwrap();
+    assert_eq!(json["attributes"]["GVWR"]["source"], "default");
+    assert_eq!(json["attributes"]["GVWR"]["value"], CLASS_1A);
+}
+
+#[test]
+fn a_pattern_gvwr_wins_over_the_default() {
+    let decoded = decode(
+        motorcycle()
+            .with_default(1, Element::Gvwr, "10", CLASS_1A)
+            .with_pattern_attribute(
+                1,
+                "K2***",
+                Element::Gvwr,
+                "11",
+                "Class 1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
+            ),
+    );
+    assert_eq!(
+        decoded.gvwr.as_deref(),
+        Some("Class 1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)")
+    );
+    let json = serde_json::to_value(&decoded).unwrap();
+    assert_eq!(json["attributes"]["GVWR"]["source"], "vin_pattern");
+}
+
+#[test]
+fn a_car_gets_no_motorcycle_default_gvwr() {
+    let car = Manufacturer {
+        vehicle_type: Some("Passenger Car".to_owned()),
+        vehicle_type_id: Some(2),
+        ..Manufacturer::new("KM8", "Car Maker")
+    };
+    let decoded = decode(
+        MemoryData::new()
+            .with_manufacturer(car)
+            .with_schema("KM8", 1, 2022, None)
+            .with_pattern(1, "K2***", Element::Model, "Scout")
+            .with_default(1, Element::Gvwr, "10", CLASS_1A),
+    );
+    assert_eq!(decoded.gvwr, None);
+}
+
+#[test]
+fn an_lsv_with_no_matching_patterns_still_gets_the_default_gvwr() {
+    // The 2023 Kandi shape: the maker's only schema ended at model year
+    // 2022, so nothing matches, but NHTSA still gives the LSV default.
+    let lsv = Manufacturer {
+        vehicle_type: Some("Low Speed Vehicle (LSV)".to_owned()),
+        vehicle_type_id: Some(9),
+        light_vehicle: false,
+        ..Manufacturer::new("KM8", "LSV Maker")
+    };
+    let decoded = decode(
+        MemoryData::new()
+            .with_manufacturer(lsv)
+            .with_schema("KM8", 1, 2020, Some(2022))
+            .with_pattern(1, "K2***", Element::Model, "Scout")
+            .with_default(9, Element::Gvwr, "10", CLASS_1A),
+    );
+    assert_eq!(decoded.model, None);
+    assert_eq!(decoded.gvwr.as_deref(), Some(CLASS_1A));
 }
 
 fn maker() -> Manufacturer {
@@ -393,6 +481,7 @@ fn placeholder_manufacturer_fields_are_left_out() {
         make: Some(String::new()),
         country: Some("  ".to_owned()),
         vehicle_type: Some("Not Applicable".to_owned()),
+        vehicle_type_id: None,
         light_vehicle: true,
     });
     let decoded = decode(data);
@@ -1409,6 +1498,7 @@ fn a_vin_that_fails_its_check_digit_and_matches_nothing_gets_no_year() {
             make: Some("Mercedes-Benz".to_owned()),
             country: Some("GERMANY".to_owned()),
             vehicle_type: Some("Passenger Car".to_owned()),
+            vehicle_type_id: Some(2),
             light_vehicle: true,
         })
         .with_schema("WDD", 1, 2000, Some(2002))
@@ -1438,6 +1528,7 @@ fn european(wmi: &str, make: &str) -> MemoryData {
             make: Some(make.to_owned()),
             country: Some("GERMANY".to_owned()),
             vehicle_type: Some("Passenger Car".to_owned()),
+            vehicle_type_id: Some(2),
             light_vehicle: true,
         })
         .with_schema(wmi, 1, 1980, Some(1990))

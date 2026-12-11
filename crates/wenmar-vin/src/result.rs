@@ -287,6 +287,9 @@ pub enum AttributeSource {
     /// A specification sheet the manufacturer filed for the make, model and
     /// year, whose conditions the decode met.
     SpecificationSheet,
+    /// A per-vehicle-type default NHTSA gives when nothing else sets the
+    /// value, such as the weight rating of a motorcycle.
+    Default,
 }
 
 /// One attribute of a decode.

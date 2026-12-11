@@ -251,7 +251,7 @@ fn both_crates_agree_on_the_schema_version() {
         wenmar_vin::sqlite::SCHEMA_VERSION,
         wenmar_vehicles::schema::SCHEMA_VERSION
     );
-    assert_eq!(wenmar_vehicles::schema::SCHEMA_VERSION, "3");
+    assert_eq!(wenmar_vehicles::schema::SCHEMA_VERSION, "4");
 }
 
 #[test]

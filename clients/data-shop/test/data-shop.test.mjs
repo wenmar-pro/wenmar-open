@@ -78,11 +78,11 @@ test("the committed manifest ships the shop file and carries a version that must
 test("prepare writes the package: the file, its versions, and the one data package it goes with", { skip }, async () => {
   const [shop, core, out] = [file("shop.sqlite3", shopSql), file("core.sqlite3", coreSql), join(directory, "build")];
   const printed = execFileSync(process.execPath, [prepare, shop, core, out], { encoding: "utf8" });
-  assert.match(printed, /^wenmar-open-data-shop@1\.20261012\.0: shop data 2026\.10\.12 for wenmar-open-data@3\.202609\.0, schema 1, recalls_us, recalls_ca, ratings, fuel_us, fuel_ca, specs, oil_grade, fluids, tires, /);
+  assert.match(printed, /^wenmar-open-data-shop@1\.20261012\.0: shop data 2026\.10\.12 for wenmar-open-data@4\.202609\.0, schema 1, recalls_us, recalls_ca, ratings, fuel_us, fuel_ca, specs, oil_grade, fluids, tires, /);
   assert.deepEqual(readdirSync(out).sort(), ["LICENSE", "NOTICE.md", "README.md", "index.d.ts", "index.js", "package.json", "wenmar-open-shop.sqlite3"]);
   const manifest = JSON.parse(readFileSync(join(out, "package.json"), "utf8"));
   assert.equal(manifest.version, "1.20261012.0");
-  assert.deepEqual(manifest.peerDependencies, { "wenmar-open-data": "3.202609.0" });
+  assert.deepEqual(manifest.peerDependencies, { "wenmar-open-data": "4.202609.0" });
   assert.equal(manifest.scripts, undefined);
   const built = await import(pathToFileURL(join(out, "index.js")).href);
   assert.equal(built.path, join(out, "wenmar-open-shop.sqlite3"));

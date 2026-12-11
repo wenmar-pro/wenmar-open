@@ -3002,7 +3002,8 @@
         "enum": [
           "vin_pattern",
           "engine_model",
-          "specification_sheet"
+          "specification_sheet",
+          "default"
         ]
       },
       "BatchItem": {

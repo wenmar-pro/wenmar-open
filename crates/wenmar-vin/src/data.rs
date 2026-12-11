@@ -11,6 +11,9 @@ pub struct Manufacturer {
     pub make: Option<String>,
     pub country: Option<String>,
     pub vehicle_type: Option<String>,
+    /// vPIC's id for the vehicle type, such as 1 for a motorcycle. The key
+    /// a per-vehicle-type default is filed under.
+    pub vehicle_type_id: Option<i64>,
     /// Passenger car, multipurpose vehicle, or light truck. Only these follow
     /// the rule that position 7 selects the model-year cycle.
     pub light_vehicle: bool,
@@ -25,6 +28,7 @@ impl Manufacturer {
             make: None,
             country: None,
             vehicle_type: None,
+            vehicle_type_id: None,
             light_vehicle: true,
         }
     }
@@ -282,6 +286,18 @@ pub struct SpecRow {
     pub changed_on: String,
 }
 
+/// A value NHTSA gives to every vehicle of a type when nothing else sets
+/// the element, such as the `Class 1A` weight rating it gives every
+/// motorcycle and low-speed vehicle.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefaultRow {
+    pub element: Element,
+    /// The raw attribute: a lookup id, or the value itself when there is no lookup.
+    pub attribute: String,
+    /// The resolved, human-readable value.
+    pub value: String,
+}
+
 /// Where the decoder gets its data.
 ///
 /// Implementations must:
@@ -308,6 +324,12 @@ pub trait VinData {
     /// What an engine model implies, matched on the name trimmed and without
     /// regard to case. The default knows no engine models.
     fn engine_model(&self, _name: &str) -> Result<Vec<EngineRow>, DataError> {
+        Ok(Vec::new())
+    }
+
+    /// The per-vehicle-type defaults for a vehicle type id, such as GVWR
+    /// for a motorcycle. The default knows no defaults.
+    fn defaults(&self, _vehicle_type_id: Option<i64>) -> Result<Vec<DefaultRow>, DataError> {
         Ok(Vec::new())
     }
 
@@ -341,6 +363,10 @@ impl<T: VinData + ?Sized> VinData for &T {
 
     fn engine_model(&self, name: &str) -> Result<Vec<EngineRow>, DataError> {
         (**self).engine_model(name)
+    }
+
+    fn defaults(&self, vehicle_type_id: Option<i64>) -> Result<Vec<DefaultRow>, DataError> {
+        (**self).defaults(vehicle_type_id)
     }
 
     fn specs(

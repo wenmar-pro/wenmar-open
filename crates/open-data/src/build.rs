@@ -32,6 +32,7 @@ pub struct Summary {
     pub patterns: u64,
     pub spec_rows: u64,
     pub engine_rows: u64,
+    pub defaults: u64,
     pub catalog: CatalogSummary,
 }
 
@@ -366,6 +367,41 @@ fn shape_engine_models(transaction: &Transaction<'_>, staged: &[Table]) -> Resul
     Ok(())
 }
 
+/// NHTSA's per-vehicle-type defaults, such as the weight rating it gives
+/// every motorcycle. A defaultvalue of 0 is no default, and a row whose
+/// attribute has no lookup row is dropped by the join.
+fn shape_defaults(transaction: &Transaction<'_>, staged: &[Table]) -> Result<()> {
+    if !is_staged(staged, "defaultvalue") {
+        return Ok(());
+    }
+    for element in decodable_elements(transaction)? {
+        let (value, join) = match &element.lookup {
+            None => ("d.defaultvalue", String::new()),
+            Some(table) if !is_staged(staged, table) => continue,
+            Some(table) => (
+                "l.name",
+                format!("JOIN {} l ON l.id = d.defaultvalue", staging(table)),
+            ),
+        };
+        let sql = format!(
+            "INSERT INTO default_value (vehicle_type_id, element_id, attribute, value)
+             SELECT CAST(d.vehicletypeid AS INTEGER), CAST(d.elementid AS INTEGER),
+                    d.defaultvalue, {value}
+             FROM raw_defaultvalue d
+             {join}
+             WHERE d.elementid = ?1
+               AND d.vehicletypeid IS NOT NULL
+               AND d.defaultvalue IS NOT NULL
+               AND TRIM(d.defaultvalue) <> ''
+               AND TRIM(d.defaultvalue) <> '0'"
+        );
+        transaction
+            .execute(&sql, [&element.id])
+            .with_context(|| format!("shaping defaults for element {}", element.id))?;
+    }
+    Ok(())
+}
+
 fn count(connection: &Connection, table: &str) -> Result<u64> {
     let rows: i64 = connection.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
         row.get(0)
@@ -419,6 +455,7 @@ fn build_into<R: BufRead>(
     shape_patterns(&transaction, &staged)?;
     shape_specifications(&transaction, &staged)?;
     shape_engine_models(&transaction, &staged)?;
+    shape_defaults(&transaction, &staged)?;
     // A change in the dump's layout must fail here, not ship a file that
     // decodes nothing.
     for (table, what) in [
@@ -456,6 +493,7 @@ fn build_into<R: BufRead>(
         patterns: count(&connection, "pattern")?,
         spec_rows: count(&connection, "spec_row")?,
         engine_rows: count(&connection, "engine_model_row")?,
+        defaults: count(&connection, "default_value")?,
         catalog,
     })
 }

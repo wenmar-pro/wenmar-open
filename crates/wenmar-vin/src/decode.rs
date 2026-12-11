@@ -114,6 +114,8 @@ enum Source {
     EngineModel,
     /// A specification sheet.
     Specification,
+    /// A per-vehicle-type default.
+    Default,
 }
 
 /// The value chosen for an element, and where it ranks.
@@ -170,6 +172,8 @@ impl Attempt {
 const ENGINE_MODEL_PRIORITY: i32 = 50;
 /// Rank of a value that came from a specification sheet: below everything else.
 const SPECIFICATION_PRIORITY: i32 = -100;
+/// Rank of a per-vehicle-type default: below a specification sheet.
+const DEFAULT_PRIORITY: i32 = -200;
 /// vPIC's weight for displacement, which NHTSA converts between units
 /// before scoring, so it counts once.
 const DISPLACEMENT_WEIGHT: u32 = 98;
@@ -303,7 +307,7 @@ impl<D: VinData> Decoder<D> {
                 best = Some(attempt);
             }
         }
-        let (year, matched, values, engine_notes, index) = match best {
+        let (year, matched, mut values, engine_notes, index) = match best {
             Some(attempt) => (
                 Some(attempt.year),
                 attempt.matched,
@@ -383,6 +387,11 @@ impl<D: VinData> Decoder<D> {
                 "Some details were found, but the model could not be determined.",
             ));
         }
+
+        // Defaults are added only now, after the year is chosen, so they
+        // never count towards the choice.
+        add_defaults(&self.data, manufacturer.vehicle_type_id, &mut values)
+            .map_err(DecodeError::Data)?;
 
         let text = |element: Element| text(&values, element);
         let count = |element: Element| count(&values, element);
@@ -645,6 +654,27 @@ fn select(matched: &[Pattern], year_from: &HashMap<i64, u16>) -> Values {
         .collect()
 }
 
+/// Adds the per-vehicle-type defaults for elements no pattern, engine
+/// model or specification sheet set.
+fn add_defaults<D: VinData>(
+    data: &D,
+    vehicle_type_id: Option<i64>,
+    values: &mut Values,
+) -> Result<(), DataError> {
+    for row in data.defaults(vehicle_type_id)? {
+        if usable(&row.value) {
+            values.entry(row.element).or_insert_with(|| Item {
+                source: Source::Default,
+                attribute: row.attribute,
+                value: row.value,
+                priority: DEFAULT_PRIORITY,
+                changed_on: String::new(),
+            });
+        }
+    }
+    Ok(())
+}
+
 fn text(values: &Values, element: Element) -> Option<String> {
     values
         .get(&element)
@@ -717,6 +747,7 @@ fn attributes(values: &Values, notes: &[(Element, String)]) -> BTreeMap<String, 
                 Source::Pattern => AttributeSource::VinPattern,
                 Source::EngineModel => AttributeSource::EngineModel,
                 Source::Specification => AttributeSource::SpecificationSheet,
+                Source::Default => AttributeSource::Default,
             };
             (
                 code,

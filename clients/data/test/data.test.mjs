@@ -75,10 +75,10 @@ test("prepare builds the package from a data file, with its version from the fil
   const out = join(directory, "package");
   const source = dataFile("prepare.sqlite3");
   const said = execFileSync("node", ["scripts/prepare.mjs", source, out], { cwd: home, encoding: "utf8" });
-  assert.match(said, /^wenmar-open-data@3\.202609\.0: data 2026\.09, schema 3, \d+ bytes, in /);
+  assert.match(said, /^wenmar-open-data@4\.202609\.0: data 2026\.09, schema 4, \d+ bytes, in /);
 
   const manifest = JSON.parse(readFileSync(join(out, "package.json"), "utf8"));
-  assert.equal(manifest.version, "3.202609.0");
+  assert.equal(manifest.version, "4.202609.0");
   assert.equal(manifest.scripts, undefined);
   for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
     assert.equal(manifest[field], undefined, field);
@@ -111,7 +111,7 @@ import { fileURLToPath } from "node:url";
 
 export const path = fileURLToPath(new URL("./wenmar-open.sqlite3", import.meta.url));
 export const dataVersion = "2026.09";
-export const schemaVersion = "3";
+export const schemaVersion = "4";
 export const vpicRelease = "vPICList_lite_2026_09";
 export const builtAt = "2026-10-01 04:25:57";
 `,
@@ -119,7 +119,7 @@ export const builtAt = "2026-10-01 04:25:57";
   const data = await import(pathToFileURL(join(out, "index.js")).href);
   assert.equal(data.path, join(out, "wenmar-open.sqlite3"));
   assert.equal(data.dataVersion, "2026.09");
-  assert.equal(data.schemaVersion, "3");
+  assert.equal(data.schemaVersion, "4");
   assert.equal(data.vpicRelease, "vPICList_lite_2026_09");
   assert.equal(data.builtAt, "2026-10-01 04:25:57");
   const database = new sqlite.DatabaseSync(data.path, { readOnly: true });

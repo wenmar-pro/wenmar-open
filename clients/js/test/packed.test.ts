@@ -24,7 +24,7 @@ const skipSqlite = sqlite === undefined ? "node:sqlite with setReturnArrays need
 const dataPrepared = existsSync(new URL("../../data/build/package.json", import.meta.url));
 const skipData = dataPrepared
   ? false
-  : "no prepared data package (clients/data/build): run node clients/data/scripts/prepare.mjs data/build/wenmar-open-2026.09.sqlite3";
+  : "no prepared data package (clients/data/build): run node clients/data/scripts/prepare.mjs data/build/wenmar-open-2026.11.sqlite3";
 
 const skip = skipData || skipSqlite;
 
@@ -87,7 +87,7 @@ test("a clean install of the packed tarballs decodes a VIN offline", { skip }, a
   // Deliberately pinned to the prepared file's own data version: this
   // pins the content of the packed file, so it is hand-edited at each
   // monthly data release, next to the VIN above.
-  assert.equal(result.dataVersion, "2026.09");
+  assert.equal(result.dataVersion, "2026.11");
   assert.equal(result.make, "Hyundai");
   assert.equal(result.model, "Kona");
 });

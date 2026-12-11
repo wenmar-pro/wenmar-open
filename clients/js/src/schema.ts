@@ -931,7 +931,7 @@ export interface components {
          * @description Where an attribute's value came from.
          * @enum {string}
          */
-        AttributeSource: "vin_pattern" | "engine_model" | "specification_sheet";
+        AttributeSource: "vin_pattern" | "engine_model" | "specification_sheet" | "default";
         /**
          * @description One answer of a batch: a decode, or the error a single request for that
          *     VIN would have given.

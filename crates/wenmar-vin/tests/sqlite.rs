@@ -210,6 +210,33 @@ fn returns_engine_rows_by_name_ignoring_case_and_spaces() {
 }
 
 #[test]
+fn returns_the_defaults_for_a_vehicle_type() {
+    let connection = connection();
+    connection
+        .execute_batch(
+            "INSERT INTO default_value VALUES
+               (1, 25, '10', 'Class 1A: 3,000 lb or less (1,360 kg or less)'),
+               (9, 25, '10', 'Class 1A: 3,000 lb or less (1,360 kg or less)');",
+        )
+        .unwrap();
+    let data = SqliteData::from_connection(connection).unwrap();
+    let rows = data.defaults(Some(1)).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].element, Element::Gvwr);
+    assert_eq!(rows[0].attribute, "10");
+    assert_eq!(
+        rows[0].value,
+        "Class 1A: 3,000 lb or less (1,360 kg or less)"
+    );
+    assert!(data.defaults(Some(2)).unwrap().is_empty());
+    assert!(data.defaults(None).unwrap().is_empty());
+    assert_eq!(
+        data.manufacturer("1M8").unwrap().unwrap().vehicle_type_id,
+        Some(5)
+    );
+}
+
+#[test]
 fn decodes_equipment_through_the_decoder() {
     let options = DecodeOptions {
         model_year: None,
@@ -240,6 +267,6 @@ fn refuses_a_version_2_data_file() {
         .to_string();
     assert_eq!(
         error,
-        "data file has schema version 2, this build reads version 3; rebuild the data file with open-data build"
+        "data file has schema version 2, this build reads version 4; rebuild the data file with open-data build"
     );
 }

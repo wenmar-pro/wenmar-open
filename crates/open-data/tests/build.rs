@@ -28,6 +28,18 @@ COPY vpic.element (id, name, lookuptable, isprivate, groupname, decode) FROM std
 86~Antilock Braking System (ABS)~ABS~f~Active Safety System~Pattern
 9~Engine Number of Cylinders~\\N~f~Engine~Pattern
 18~Engine Model~\\N~f~Engine~Pattern
+25~Gross Vehicle Weight Rating From~GrossVehicleWeightRating~f~Exterior/Dimension~Pattern
+\\.
+COPY vpic.grossvehicleweightrating (id, name) FROM stdin;
+10~Class 1A: 3,000 lb or less (1,360 kg or less)
+11~Class 1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)
+\\.
+COPY vpic.defaultvalue (id, elementid, vehicletypeid, defaultvalue) FROM stdin;
+1~25~7~11
+2~25~1~10
+3~25~5~0
+4~86~7~0
+5~25~9~999
 \\.
 COPY vpic.abs (id, name) FROM stdin;
 1~Standard
@@ -244,6 +256,43 @@ fn builds_a_file_the_decoder_can_use() {
 }
 
 #[test]
+fn shapes_the_per_vehicle_type_defaults() {
+    let built = Built::new("defaults");
+    let summary = build(dump().as_bytes(), &built.path, &info(), &Curated::default()).unwrap();
+    assert_eq!(summary.defaults, 2);
+    let connection = Connection::open(&built.path).unwrap();
+
+    // Only defaults resolving to a real value are kept: the bus and ABS
+    // rows are 0 (no default) and the last row names no lookup row.
+    assert_eq!(
+        text(
+            &connection,
+            "SELECT CAST(vehicle_type_id AS TEXT) || '/' || CAST(element_id AS TEXT) || '/' || attribute || '/' || value
+             FROM default_value ORDER BY vehicle_type_id"
+        ),
+        vec![
+            "1/25/10/Class 1A: 3,000 lb or less (1,360 kg or less)",
+            "7/25/11/Class 1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)",
+        ]
+    );
+
+    // The Kona is an MPV (type 7), so the decode gains the type 7 default.
+    let decoded = Decoder::new(SqliteData::open(&built.path).unwrap())
+        .decode(
+            "KM8K2CAB4PU001140",
+            DecodeOptions {
+                model_year: None,
+                current_year: Some(2026),
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        decoded.gvwr.as_deref(),
+        Some("Class 1B: 3,001 - 4,000 lb (1,360 - 1,814 kg)")
+    );
+}
+
+#[test]
 fn keeps_only_what_nhtsa_would_decode() {
     let built = Built::new("filter");
     build(dump().as_bytes(), &built.path, &info(), &Curated::default()).unwrap();
@@ -320,6 +369,7 @@ fn leaves_no_staging_tables_behind() {
             "catalog_submodel_engine",
             "catalog_type",
             "catalog_vehicle",
+            "default_value",
             "engine_model_row",
             "meta",
             "pattern",

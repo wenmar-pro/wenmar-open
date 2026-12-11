@@ -515,7 +515,7 @@ fn pull_shop_needs_the_data_file_it_goes_with() {
 
     // A data file no shop release goes with.
     let other = common::empty_dir();
-    common::write_data_file(&other.file(), "3", "2026.07");
+    common::write_data_file(&other.file(), "4", "2026.07");
     let run = common::run(&env(&other, &server), &["data", "pull", "--shop"]);
     assert_eq!(run.code, 3);
     assert_eq!(

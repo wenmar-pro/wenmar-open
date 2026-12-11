@@ -1348,7 +1348,7 @@
       "rows": [
         [
           "schema_version",
-          "3"
+          "4"
         ],
         [
           "data_version",
@@ -1489,6 +1489,13 @@
         ]
       ],
       "sql": "\nSELECT code, manufacturer, make, country, vehicle_type, light_vehicle, vehicle_type_id\nFROM wmi WHERE code IN (?1, ?2)"
+    },
+    {
+      "params": [
+        7
+      ],
+      "rows": [],
+      "sql": "\nSELECT element_id, attribute, value FROM default_value\nWHERE vehicle_type_id = ?1 ORDER BY element_id"
     },
     {
       "params": [
@@ -1952,6 +1959,13 @@
     },
     {
       "params": [
+        5
+      ],
+      "rows": [],
+      "sql": "\nSELECT element_id, attribute, value FROM default_value\nWHERE vehicle_type_id = ?1 ORDER BY element_id"
+    },
+    {
+      "params": [
         "1M8"
       ],
       "rows": [
@@ -2115,6 +2129,13 @@
         ]
       ],
       "sql": "\nSELECT code, manufacturer, make, country, vehicle_type, light_vehicle, vehicle_type_id\nFROM wmi WHERE code IN (?1, ?2)"
+    },
+    {
+      "params": [
+        6
+      ],
+      "rows": [],
+      "sql": "\nSELECT element_id, attribute, value FROM default_value\nWHERE vehicle_type_id = ?1 ORDER BY element_id"
     },
     {
       "params": [

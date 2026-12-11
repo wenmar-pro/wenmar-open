@@ -134,7 +134,7 @@ async fn refuses_a_file_of_another_schema_version() {
     let error = Db::open(&fixture.path(), 1).await.unwrap_err();
     assert_eq!(
         error.to_string(),
-        "data file has schema version 2, this build reads version 3; rebuild the data file with open-data build"
+        "data file has schema version 2, this build reads version 4; rebuild the data file with open-data build"
     );
 }
 
