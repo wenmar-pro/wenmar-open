@@ -170,7 +170,11 @@ async fn sitemaps_list_reference_pages_and_never_a_vin() {
     assert!(models.contains("<loc>https://open.example/makes/ford/f-150/2019</loc>"));
     assert!(!models.contains("tilt-deck"), "trailers are not listed");
     let (_, codes) = page(&app, "/sitemaps/wmi.xml").await;
-    assert!(codes.contains("<loc>https://open.example/wmi/1A9881</loc>"));
+    assert!(codes.contains("<loc>https://open.example/wmi/KM8</loc>"));
+    assert!(
+        !codes.contains("/wmi/1A9881"),
+        "a six-character code's page is not indexed"
+    );
 
     for sitemap in [&index, &pages, &makes, &models, &codes] {
         assert!(sitemap.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"));

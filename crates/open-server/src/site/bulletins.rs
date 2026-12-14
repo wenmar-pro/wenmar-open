@@ -842,8 +842,10 @@ pub async fn bulletin(
             &subjects,
         ),
     ];
-    // Every bulletin's page is offered to search engines (master plan Q8).
-    let page = page.describing(things).indexed(&state, &path);
+    // One bulletin's page is not offered to search engines: its text is
+    // NHTSA's, and the model year's list carries the same summary. Search
+    // engines index the lists, and follow their links to these pages.
+    let page = page.describing(things);
     // A code is linked only when it has a page: a generic code that
     // someone has described, on a server that holds the descriptions.
     let described: Vec<String> = match state.dataset(Dataset::Codes) {
@@ -872,7 +874,7 @@ pub async fn bulletin(
         .filter(|line| !line.is_empty())
         .map(str::to_owned)
         .collect();
-    site::html(
+    let mut response = site::html(
         StatusCode::OK,
         &BulletinPage {
             page,
@@ -897,7 +899,9 @@ pub async fn bulletin(
             dated: dated(found.as_of.as_ref()),
             report,
         },
-    )
+    );
+    site::unindexed(&mut response);
+    response
 }
 
 // ----- a model year's bulletins, in brief -----

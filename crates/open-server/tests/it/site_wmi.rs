@@ -19,8 +19,13 @@ async fn a_manufacturer_code_page_says_who_it_is_and_what_it_builds() {
     assert!(html.contains(r#"<a href="/makes/hyundai">Hyundai</a>"#));
     assert!(html.contains(r#"<link rel="canonical" href="https://open.example/wmi/KM8">"#));
 
-    // A six-character code of a low-volume maker.
+    assert!(!html.contains("noindex"));
+
+    // A six-character code of a low-volume maker. Its page is not indexed.
     let (_, html) = page(&app, "/wmi/1A9881").await;
+    assert!(html.contains(r#"<meta name="robots" content="noindex">"#));
+    let response = app.get("/wmi/1A9881").await;
+    assert_eq!(header(&response, "x-robots-tag"), "noindex");
     assert!(html.contains(r#"<span class="mono">881</span> in positions 12 to 14"#));
     assert!(html.contains(r#"<a href="/makes/ranger-trailers">Ranger Trailers</a>"#));
     // A code with no make and no schemas.

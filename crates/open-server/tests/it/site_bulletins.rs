@@ -173,12 +173,11 @@ async fn one_bulletin_has_a_page_with_more_than_its_summary() {
     ] {
         assert!(html.contains(text), "{text}");
     }
-    // It is an article in the structured data, and is indexed.
-    assert!(html.contains("\"@type\":\"Article\""));
-    assert!(
-        html.contains("<link rel=\"canonical\" href=\"https://open.example/bulletins/11000001\">")
-    );
-    assert!(!html.contains("noindex"));
+    // It is not indexed: the model year's list, which carries the same
+    // summary, is the page search engines are offered.
+    assert!(html.contains(r#"<meta name="robots" content="noindex">"#));
+    let response = app.get("/bulletins/11000001").await;
+    assert_eq!(common::header(&response, "x-robots-tag"), "noindex");
 
     // No address can be built: said, with no link to NHTSA.
     for id in ["10100001", "11000005"] {
@@ -265,44 +264,28 @@ async fn the_entry_page_and_the_markdown_twins() {
 }
 
 #[tokio::test]
-async fn the_sitemaps_list_every_bulletin_by_year_published() {
+async fn the_sitemaps_list_the_bulletin_lists_and_not_single_bulletins() {
     let app = common::bulletins_app().await;
     let (status, index) = page(&app, "/sitemap.xml").await;
     assert_eq!(status, StatusCode::OK);
-    for name in [
-        "bulletins-2026",
-        "bulletins-2025",
-        "bulletins-2024",
-        "bulletins-2023",
-        "bulletins-2022",
-        "bulletins-2017",
-        "model-bulletins-2023",
-        "model-bulletins-2022",
-    ] {
+    for name in ["model-bulletins-2023", "model-bulletins-2022"] {
         assert!(
             index.contains(&format!("https://open.example/sitemaps/{name}.xml")),
             "{name}"
         );
     }
-    assert!(!index.contains("bulletins-2021"));
-    let (status, xml) = page(&app, "/sitemaps/bulletins-2025.xml").await;
-    assert_eq!(status, StatusCode::OK);
-    let listed: Vec<&str> = xml.matches("/bulletins/").collect();
-    assert_eq!(listed.len(), 3);
-    for id in [11000001, 11000002, 11000010] {
-        assert!(xml.contains(&format!("<loc>https://open.example/bulletins/{id}</loc>")));
-    }
+    assert!(!index.contains("sitemaps/bulletins-"));
     let (status, xml) = page(&app, "/sitemaps/model-bulletins-2023.xml").await;
     assert_eq!(status, StatusCode::OK);
     assert!(xml.contains("<loc>https://open.example/makes/hyundai/kona/2023/bulletins</loc>"));
+    assert!(!xml.contains("https://open.example/bulletins/"));
     let (_, pages) = page(&app, "/sitemaps/pages.xml").await;
     assert!(pages.contains("<loc>https://open.example/bulletins</loc>"));
-    // A part that does not exist, a year with none, a name written oddly.
+    // The sitemaps of single bulletins are gone, and a year with none has
+    // no sitemap.
     for missing in [
+        "/sitemaps/bulletins-2025.xml",
         "/sitemaps/bulletins-2025-2.xml",
-        "/sitemaps/bulletins-2021.xml",
-        "/sitemaps/bulletins-2025-1.xml",
-        "/sitemaps/bulletins-2025-02.xml",
         "/sitemaps/model-bulletins-1999.xml",
     ] {
         let (status, _) = page(&app, missing).await;

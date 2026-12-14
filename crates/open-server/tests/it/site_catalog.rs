@@ -414,11 +414,11 @@ async fn pages_for_trailers_and_buses_exist_but_are_not_offered_to_search_engine
             "{path}"
         );
     }
-    // The manufacturer code that leads to the trailer maker is still listed:
-    // it is the page for the code, not for a trailer.
+    // The manufacturer code still links the trailer maker. It is a
+    // six-character code, so its page is not indexed either.
     let (_, html) = page(&app, "/wmi/1A9881").await;
     assert!(html.contains(r#"<a href="/makes/ranger-trailers">Ranger Trailers</a>"#));
-    assert!(!html.contains(r#"name="robots""#));
+    assert!(html.contains(r#"<meta name="robots" content="noindex">"#));
 }
 
 #[tokio::test]

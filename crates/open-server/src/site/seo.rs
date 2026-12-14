@@ -3,6 +3,11 @@
 //! Reference pages are listed. Result pages for single VINs are not: they
 //! carry `noindex`, and they are not blocked in `robots.txt`, because a
 //! crawler must be able to fetch a page to see that it is not to be indexed.
+//!
+//! Nor are the pages of single bulletins (about 260,000, whose text is
+//! NHTSA's and is on the model year's list) or of six-character
+//! manufacturer codes (small makers few look up). They carry `noindex` too:
+//! a site that asks to have mostly thin pages indexed gets few of any kind.
 
 use std::collections::HashSet;
 
@@ -230,72 +235,21 @@ pub async fn index(State(state): State<AppState>) -> Response {
     text("application/xml; charset=utf-8", xml)
 }
 
-/// Most addresses one sitemap may hold.
-pub const MOST_ADDRESSES: usize = 50_000;
-
-/// The names of the bulletin sitemaps, parts included: for the year NHTSA
-/// published `count` bulletins in, `bulletins-2017`, and from the
-/// 50,001st on `bulletins-2017-2` and so on.
-pub fn bulletin_sitemap_names(year: u16, count: u64) -> Vec<String> {
-    let parts = (count as usize).div_ceil(MOST_ADDRESSES).max(1);
-    (1..=parts)
-        .map(|part| {
-            if part == 1 {
-                format!("bulletins-{year}")
-            } else {
-                format!("bulletins-{year}-{part}")
-            }
-        })
-        .collect()
-}
-
-/// The sitemaps of the bulletin pages: one or more for each year NHTSA
-/// published bulletins in, and `model-bulletins-<year>` for each model
-/// year with a bulletin list. None on a server with no bulletins.
+/// The sitemaps of the bulletin lists: `model-bulletins-<year>` for each
+/// model year with one. None on a server with no bulletins.
 async fn bulletin_sitemaps(state: &AppState, years: &[u16]) -> Vec<String> {
     let Ok(shop) = state.dataset(Dataset::Bulletins) else {
         return Vec::new();
     };
-    let found = shop
-        .run(|reader| {
-            let added = reader.bulletin_years_added()?;
-            let model_years = reader.bulletin_model_years()?;
-            Ok::<_, wenmar_shopdata::ShopError>((added, model_years))
-        })
-        .await;
-    let Ok(Ok((added, model_years))) = found else {
+    let found = shop.run(|reader| reader.bulletin_model_years()).await;
+    let Ok(Ok(model_years)) = found else {
         return Vec::new();
     };
-    let mut names: Vec<String> = years
+    years
         .iter()
         .filter(|year| model_years.contains(year))
         .map(|year| format!("model-bulletins-{year}"))
-        .collect();
-    for (year, count) in added {
-        names.extend(bulletin_sitemap_names(year, count));
-    }
-    names
-}
-
-/// The pages of the bulletins NHTSA published in one year: part 1 is the
-/// first 50,000 by id, part 2 the next, and so on.
-async fn bulletin_paths(
-    state: &AppState,
-    year: u16,
-    part: usize,
-) -> Result<Option<Vec<String>>, ApiError> {
-    let Ok(shop) = state.dataset(Dataset::Bulletins) else {
-        return Ok(None);
-    };
-    if part == 0 {
-        return Ok(None);
-    }
-    let ids = shop
-        .run(move |reader| {
-            reader.bulletin_ids_added_in(year, (part - 1) * MOST_ADDRESSES, MOST_ADDRESSES)
-        })
-        .await??;
-    Ok((!ids.is_empty()).then(|| ids.iter().map(|id| format!("/bulletins/{id}")).collect()))
+        .collect()
 }
 
 /// The bulletin lists of one model year: the cars, MPVs and trucks with a
@@ -347,23 +301,6 @@ async fn model_bulletin_paths(
             .map(|(make, model)| format!("/makes/{make}/{model}/{year}/bulletins"))
             .collect()
     }))
-}
-
-/// Reads `bulletins-2017` or `bulletins-2017-2`: the year and the part.
-fn bulletin_sitemap(name: &str) -> Option<(u16, usize)> {
-    let rest = name.strip_prefix("bulletins-")?;
-    match rest.split_once('-') {
-        None => Some((site::year_in(rest)?, 1)),
-        Some((year, text)) => {
-            let part: usize = text.parse().ok()?;
-            // Part 1 has no number in its name, and a part is written one
-            // way only.
-            if part < 2 || part.to_string() != text {
-                return None;
-            }
-            Some((site::year_in(year)?, part))
-        }
-    }
 }
 
 /// The recall pages of one model year: the cars, MPVs and trucks with a
@@ -529,7 +466,9 @@ pub async fn sitemap(
                 let mut codes: Vec<String> = rows
                     .iter()
                     .filter_map(|row| row.first().and_then(Value::text))
-                    .filter(|code| is_code(code))
+                    // Only the three-character codes: a six-character
+                    // one's page is not indexed.
+                    .filter(|code| is_code(code) && code.len() == 3)
                     .map(|code| format!("/wmi/{code}"))
                     .collect();
                 codes.sort();
@@ -545,10 +484,7 @@ pub async fn sitemap(
                         .and_then(site::year_in)
                     {
                         Some(year) => model_bulletin_paths(&state, year).await,
-                        None => match bulletin_sitemap(other) {
-                            Some((year, part)) => bulletin_paths(&state, year, part).await,
-                            None => Ok(None),
-                        },
+                        None => Ok(None),
                     },
                 },
             },

@@ -232,8 +232,14 @@ pub async fn wmi(
         .map(|years| format!("Model years on file: {years}."))
         .collect();
     let description = seo::description(&[&who, &makes, &on_file], 160);
-    let page = Page::new(&state, seo::title(&title), description)
-        .indexed(&state, &path)
+    // A three-character code is what people look up. A six-character one
+    // is a small maker's, a page search engines are not offered.
+    let page = Page::new(&state, seo::title(&title), description);
+    let page = match &rest {
+        None => page.indexed(&state, &path),
+        Some(_) => page,
+    };
+    let page = page
         .with_markdown(&format!("{path}.md"))
         .in_section("guides")
         .with_mono()
@@ -246,7 +252,8 @@ pub async fn wmi(
         ]);
     let trail = page.trail(&format!("Manufacturer code {code}"));
     let page = page.describing(vec![trail]);
-    site::html(
+    let small = rest.is_some();
+    let mut response = site::html(
         StatusCode::OK,
         &WmiPage {
             page,
@@ -256,7 +263,11 @@ pub async fn wmi(
             rest,
             vin_guides,
         },
-    )
+    );
+    if small {
+        site::unindexed(&mut response);
+    }
+    response
 }
 
 #[cfg(test)]
