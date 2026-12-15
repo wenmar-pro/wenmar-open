@@ -6,6 +6,7 @@
 use std::fs::File;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
@@ -201,24 +202,236 @@ pub struct Downloaded {
     pub bytes: u64,
 }
 
-/// Downloads `url` to `path`.
-pub fn download(url: &str, path: &Path) -> Result<Downloaded> {
-    let mut response = ureq::get(url)
-        .header("User-Agent", USER_AGENT)
-        .call()
-        .with_context(|| format!("requesting {url}"))?;
-    let last_modified = response
-        .headers()
-        .get("last-modified")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_owned);
-    let mut file = File::create(path).with_context(|| format!("creating {}", path.display()))?;
-    let bytes = io::copy(&mut response.body_mut().as_reader(), &mut file)
-        .with_context(|| format!("downloading {url}"))?;
-    Ok(Downloaded {
-        last_modified,
-        bytes,
+/// How long to wait before trying a request again, after each try but
+/// the last. The servers these files come from are government ones: they
+/// answer 503 while they are maintained or overloaded, and again minutes
+/// or hours later. One unanswered try must not lose a whole release, so
+/// a transient failure is waited out over a few minutes.
+const BACKOFF: [Duration; 5] = [
+    Duration::from_secs(5),
+    Duration::from_secs(15),
+    Duration::from_secs(30),
+    Duration::from_secs(60),
+    Duration::from_secs(120),
+];
+
+/// The most a server's `Retry-After` can lengthen a wait. A server that
+/// asks for an hour of maintenance is not waited out inside a build;
+/// the waits still grow to this, and the fetch then fails to be run
+/// again when the server is back.
+const MAX_WAIT: Duration = Duration::from_secs(120);
+
+const MAX_ATTEMPTS: u32 = BACKOFF.len() as u32 + 1;
+
+/// Whether a status is worth trying again after: the server says it
+/// cannot answer now (408, 429, 5xx other than 501), not that the answer
+/// will never change (400, 403, 404).
+fn transient_status(status: u16) -> bool {
+    matches!(status, 408 | 429 | 500 | 502 | 503 | 504)
+}
+
+/// Whether an IO failure is worth trying again after: the connection
+/// went away or ran out the clock, rather than the file went missing.
+fn transient_io(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::TimedOut
+            | io::ErrorKind::ConnectionReset
+            | io::ErrorKind::ConnectionAborted
+            | io::ErrorKind::BrokenPipe
+            | io::ErrorKind::UnexpectedEof
+            | io::ErrorKind::Interrupted
+    )
+}
+
+/// How long a `Retry-After` header asks to wait, in its seconds form.
+/// The date form falls back to the scheduled wait: dating it needs the
+/// local clock, and a scheduled wait is close enough.
+fn retry_after(headers: &ureq::http::HeaderMap) -> Option<Duration> {
+    headers
+        .get("retry-after")?
+        .to_str()
+        .ok()?
+        .trim()
+        .parse::<u64>()
+        .ok()
+        .map(Duration::from_secs)
+}
+
+/// A request that failed, and whether trying it again could work.
+pub(crate) struct RequestFailure {
+    error: anyhow::Error,
+    transient: bool,
+    retry_after: Option<Duration>,
+}
+
+impl RequestFailure {
+    fn transient(error: anyhow::Error, retry_after: Option<Duration>) -> Self {
+        Self {
+            error,
+            transient: true,
+            retry_after,
+        }
+    }
+
+    fn permanent(error: anyhow::Error) -> Self {
+        Self {
+            error,
+            transient: false,
+            retry_after: None,
+        }
+    }
+
+    pub(crate) fn context(self, context: String) -> Self {
+        Self {
+            error: self.error.context(context),
+            transient: self.transient,
+            retry_after: self.retry_after,
+        }
+    }
+
+    /// A failure to talk to the server at all.
+    pub(crate) fn from_ureq(error: ureq::Error) -> Self {
+        let transient = match &error {
+            ureq::Error::StatusCode(status) => transient_status(*status),
+            ureq::Error::Timeout(_) | ureq::Error::ConnectionFailed => true,
+            ureq::Error::Io(error) => transient_io(error),
+            _ => false,
+        };
+        Self {
+            error: anyhow::Error::new(error),
+            transient,
+            retry_after: None,
+        }
+    }
+
+    /// A failure while a response was arriving.
+    pub(crate) fn from_io(error: io::Error, context: String) -> Self {
+        let transient = transient_io(&error);
+        Self {
+            error: anyhow::Error::new(error).context(context),
+            transient,
+            retry_after: None,
+        }
+    }
+}
+
+/// What a response that is not a success failed with, or `None` for a
+/// success. The error reads as the HTTP library's own did, `http status:
+/// 503`, so a fetch that finally fails says what it always said.
+pub(crate) fn response_failure(
+    status: ureq::http::StatusCode,
+    headers: &ureq::http::HeaderMap,
+) -> Option<RequestFailure> {
+    if status.is_success() {
+        return None;
+    }
+    let status = status.as_u16();
+    let message = anyhow::anyhow!("http status: {status}");
+    Some(if transient_status(status) {
+        RequestFailure::transient(message, retry_after(headers))
+    } else {
+        RequestFailure::permanent(message)
     })
+}
+
+/// The wait after the try numbered `attempt` (from zero), or `None`
+/// when that was the last try. A `Retry-After` lengthens the scheduled
+/// wait, up to [`MAX_WAIT`], but never shortens it.
+fn wait_before_retry(attempt: u32, retry_after: Option<Duration>) -> Option<Duration> {
+    let scheduled = *BACKOFF.get(attempt as usize)?;
+    Some(match retry_after {
+        Some(asked) => scheduled.max(asked.min(MAX_WAIT)),
+        None => scheduled,
+    })
+}
+
+/// Runs `attempt` until it works, it fails in a way trying again cannot
+/// fix, or the tries run out. `label` names the request in the notes
+/// the tries leave behind; `sleep` waits between them.
+pub(crate) fn with_retry<T>(
+    label: &str,
+    sleep: &mut dyn FnMut(Duration),
+    attempt: impl FnMut() -> Result<T, RequestFailure>,
+) -> Result<T> {
+    let mut attempt = attempt;
+    let mut tries = 0;
+    loop {
+        match attempt() {
+            Ok(value) => return Ok(value),
+            Err(failure) => {
+                let wait = failure
+                    .transient
+                    .then(|| wait_before_retry(tries, failure.retry_after))
+                    .flatten();
+                match wait {
+                    Some(wait) => {
+                        eprintln!(
+                            "{label} failed ({}); trying again in {}s (attempt {} of {})",
+                            failure.error,
+                            wait.as_secs(),
+                            tries + 2,
+                            MAX_ATTEMPTS
+                        );
+                        sleep(wait);
+                        tries += 1;
+                    }
+                    None => return Err(failure.error),
+                }
+            }
+        }
+    }
+}
+
+/// An agent that reports a status of 400 or more as an answer, not as a
+/// failure, so the status and its `Retry-After` header can be read; and
+/// that gives up on a server that never answers, rather than waiting
+/// for the build's own time limit. The body as a whole has no limit:
+/// some of these files are large and some of these servers are slow.
+pub(crate) fn agent() -> ureq::Agent {
+    ureq::Agent::config_builder()
+        .http_status_as_error(false)
+        .timeout_connect(Some(Duration::from_secs(30)))
+        .timeout_recv_response(Some(Duration::from_secs(120)))
+        .build()
+        .into()
+}
+
+/// Downloads `url` to `path`, trying again a few times, waits apart,
+/// when the server cannot answer this time.
+pub fn download(url: &str, path: &Path) -> Result<Downloaded> {
+    let agent = agent();
+    with_retry(
+        &format!("requesting {url}"),
+        &mut |wait| std::thread::sleep(wait),
+        || {
+            let mut response = agent
+                .get(url)
+                .header("User-Agent", USER_AGENT)
+                .call()
+                .map_err(RequestFailure::from_ureq)?;
+            if let Some(failure) = response_failure(response.status(), response.headers()) {
+                return Err(failure);
+            }
+            let last_modified = response
+                .headers()
+                .get("last-modified")
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_owned);
+            let mut file = File::create(path).map_err(|error| {
+                RequestFailure::permanent(
+                    anyhow::Error::new(error).context(format!("creating {}", path.display())),
+                )
+            })?;
+            let bytes = io::copy(&mut response.body_mut().as_reader(), &mut file)
+                .map_err(|error| RequestFailure::from_io(error, format!("downloading {url}")))?;
+            Ok(Downloaded {
+                last_modified,
+                bytes,
+            })
+        },
+    )
+    .with_context(|| format!("requesting {url}"))
 }
 
 /// Fetches every file of `source` through `download` and writes
@@ -373,13 +586,29 @@ pub fn mfr_comms_archives(
 }
 
 /// Whether `url` answers: `true` for success, `false` for 404, and an
-/// error for anything else.
+/// error for anything else. A 503 is waited out and asked again, like a
+/// download; a 404 is an answer, and is never waited out.
 pub fn exists(url: &str) -> Result<bool> {
-    match ureq::head(url).header("User-Agent", USER_AGENT).call() {
-        Ok(_) => Ok(true),
-        Err(ureq::Error::StatusCode(404)) => Ok(false),
-        Err(error) => Err(error).with_context(|| format!("asking for {url}")),
-    }
+    let agent = agent();
+    with_retry(
+        &format!("asking for {url}"),
+        &mut |wait| std::thread::sleep(wait),
+        || {
+            let response = agent
+                .head(url)
+                .header("User-Agent", USER_AGENT)
+                .call()
+                .map_err(RequestFailure::from_ureq)?;
+            if response.status() == ureq::http::StatusCode::NOT_FOUND {
+                return Ok(false);
+            }
+            match response_failure(response.status(), response.headers()) {
+                Some(failure) => Err(failure),
+                None => Ok(true),
+            }
+        },
+    )
+    .with_context(|| format!("asking for {url}"))
 }
 
 /// Finds the manufacturer communication archives through `exists`, then
@@ -718,6 +947,136 @@ mod tests {
         assert!(format!("{error:#}").contains("status 503"));
         let error = mfr_comms_archives(1990, &mut on_server).unwrap_err();
         assert!(format!("{error:#}").contains("before the first archive"));
+    }
+
+    #[test]
+    fn only_transient_statuses_are_tried_again() {
+        for status in [408, 429, 500, 502, 503, 504] {
+            assert!(transient_status(status), "{status}");
+        }
+        for status in [200, 301, 400, 401, 403, 404, 410, 501] {
+            assert!(!transient_status(status), "{status}");
+        }
+    }
+
+    #[test]
+    fn a_retry_after_header_says_how_long_to_wait() {
+        let mut headers = ureq::http::HeaderMap::new();
+        assert_eq!(retry_after(&headers), None);
+        headers.insert("retry-after", "17".parse().unwrap());
+        assert_eq!(retry_after(&headers), Some(Duration::from_secs(17)));
+        // A date, or words, are not a number of seconds: the scheduled
+        // wait stands in.
+        headers.insert("retry-after", "soon".parse().unwrap());
+        assert_eq!(retry_after(&headers), None);
+        headers.insert(
+            "retry-after",
+            "Sun, 11 Oct 2026 07:12:44 GMT".parse().unwrap(),
+        );
+        assert_eq!(retry_after(&headers), None);
+    }
+
+    #[test]
+    fn a_transient_failure_is_tried_again_until_it_works() {
+        let mut waits = Vec::new();
+        let mut attempts = 0;
+        let result = with_retry(
+            "requesting https://example.test/file.zip",
+            &mut |wait| waits.push(wait),
+            || {
+                attempts += 1;
+                if attempts < 3 {
+                    Err(RequestFailure::transient(
+                        anyhow::anyhow!("http status: 503"),
+                        None,
+                    ))
+                } else {
+                    Ok(attempts)
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(result, 3);
+        assert_eq!(waits, [Duration::from_secs(5), Duration::from_secs(15)]);
+    }
+
+    #[test]
+    fn a_retry_after_lengthens_the_wait_but_only_so_far() {
+        let mut waits = Vec::new();
+        let retry_afters = [
+            Some(Duration::from_secs(10)),
+            Some(Duration::from_secs(3600)),
+        ];
+        let mut attempts = 0;
+        with_retry(
+            "requesting https://example.test/file.zip",
+            &mut |wait| waits.push(wait),
+            || {
+                attempts += 1;
+                if attempts <= 2 {
+                    Err(RequestFailure::transient(
+                        anyhow::anyhow!("http status: 503"),
+                        retry_afters[attempts - 1],
+                    ))
+                } else {
+                    Ok(())
+                }
+            },
+        )
+        .unwrap();
+        // Longer than the scheduled 5s and 15s, but the hour the server
+        // asked for is cut to the longest scheduled wait.
+        assert_eq!(waits, [Duration::from_secs(10), Duration::from_secs(120)]);
+    }
+
+    #[test]
+    fn a_permanent_failure_is_not_tried_again() {
+        let mut waits = Vec::new();
+        let mut attempts = 0;
+        let error = with_retry::<()>(
+            "requesting https://example.test/file.zip",
+            &mut |wait| waits.push(wait),
+            || {
+                attempts += 1;
+                Err(RequestFailure::permanent(anyhow::anyhow!(
+                    "http status: 404"
+                )))
+            },
+        )
+        .unwrap_err();
+        assert_eq!(attempts, 1);
+        assert!(waits.is_empty());
+        assert!(format!("{error:#}").contains("http status: 404"));
+    }
+
+    #[test]
+    fn a_transient_failure_gives_up_after_the_last_try() {
+        let mut waits = Vec::new();
+        let mut attempts = 0;
+        let error = with_retry::<()>(
+            "requesting https://example.test/file.zip",
+            &mut |wait| waits.push(wait),
+            || {
+                attempts += 1;
+                Err(RequestFailure::transient(
+                    anyhow::anyhow!("http status: 503"),
+                    None,
+                ))
+            },
+        )
+        .unwrap_err();
+        assert_eq!(attempts, 6);
+        assert_eq!(
+            waits,
+            [
+                Duration::from_secs(5),
+                Duration::from_secs(15),
+                Duration::from_secs(30),
+                Duration::from_secs(60),
+                Duration::from_secs(120),
+            ]
+        );
+        assert!(format!("{error:#}").contains("http status: 503"));
     }
 
     #[test]

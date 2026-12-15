@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
+use crate::sources::{self, RequestFailure};
+
 pub const DOWNLOADS_URL: &str = "https://vpic.nhtsa.dot.gov/downloads/";
 
 const PREFIX: &str = "vPICList_lite_";
@@ -46,13 +48,9 @@ pub fn download(release: &str, directory: &Path) -> Result<PathBuf> {
     let archive_path = directory.join(format!("{name}{SUFFIX}"));
     let url = format!("{DOWNLOADS_URL}{name}{SUFFIX}");
 
-    let mut response = ureq::get(&url)
-        .call()
-        .with_context(|| format!("requesting {url}"))?;
-    let mut archive_file = File::create(&archive_path)?;
-    io::copy(&mut response.body_mut().as_reader(), &mut archive_file)
-        .with_context(|| format!("downloading {url}"))?;
-    drop(archive_file);
+    // The shared download: it waits out a server that cannot answer
+    // this time, as every other source's fetch does.
+    sources::download(&url, &archive_path)?;
 
     let mut archive = zip::ZipArchive::new(File::open(&archive_path)?)
         .with_context(|| format!("{} is not a zip file", archive_path.display()))?;
@@ -67,14 +65,35 @@ pub fn download(release: &str, directory: &Path) -> Result<PathBuf> {
     bail!("{} contains no .sql file", archive_path.display())
 }
 
-/// Fetches the downloads page.
+/// Fetches the downloads page, waiting out a server that cannot answer
+/// this time, as [`download`] does.
 pub fn downloads_page() -> Result<String> {
-    ureq::get(DOWNLOADS_URL)
-        .call()
-        .with_context(|| format!("requesting {DOWNLOADS_URL}"))?
-        .body_mut()
-        .read_to_string()
-        .context("reading the downloads page")
+    let agent = sources::agent();
+    sources::with_retry(
+        &format!("requesting {DOWNLOADS_URL}"),
+        &mut |wait| std::thread::sleep(wait),
+        || {
+            let mut response = agent
+                .get(DOWNLOADS_URL)
+                .call()
+                .map_err(RequestFailure::from_ureq)?;
+            if let Some(failure) = sources::response_failure(response.status(), response.headers())
+            {
+                return Err(failure);
+            }
+            response
+                .body_mut()
+                .read_to_string()
+                .map_err(|error| match error {
+                    ureq::Error::Io(error) => {
+                        RequestFailure::from_io(error, "reading the downloads page".to_owned())
+                    }
+                    error => RequestFailure::from_ureq(error)
+                        .context("reading the downloads page".to_owned()),
+                })
+        },
+    )
+    .with_context(|| format!("requesting {DOWNLOADS_URL}"))
 }
 
 #[cfg(test)]
