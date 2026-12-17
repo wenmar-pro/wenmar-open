@@ -35,7 +35,8 @@ pub async fn index(State(state): State<AppState>) -> Response {
     let page = Page::new(
         &state,
         seo::title("Repair jobs"),
-        "The repair jobs of Wenmar's list: what each includes and excludes.",
+        "Every repair job on Wenmar's list, from front brake pads to an oil change: what each \
+         one includes and excludes, so an estimate and the final bill agree.",
     )
     .with_markdown("/jobs.md")
     .with_json("/v1/jobs")
@@ -62,7 +63,8 @@ pub async fn index_md(State(state): State<AppState>) -> Response {
         Err(error) => return site::failed(&state, &error),
     };
     let mut text =
-        "# Repair jobs\n\nThe repair jobs of Wenmar's list: what each includes and excludes.\n\n"
+        "# Repair jobs\n\nEvery repair job on Wenmar's list, from front brake pads to an oil \
+         change: what each one includes and excludes.\n\n"
             .to_owned();
     for job in &list.jobs {
         text.push_str(&format!("- [{}]({})\n", escape(&job.name), job.url));
