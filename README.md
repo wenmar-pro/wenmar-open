@@ -231,7 +231,7 @@ A campaign names vehicles by year, make and model in the publisher's own words, 
 3. Defect investigations, recall completion rates and crash ratings.
 4. Service bulletins (NHTSA manufacturer communications), then trouble codes, fuel economy and engine oil grades.
 5. Camera VIN scanning on the website, and more coverage of Canada-only vehicles.
-6. Labor times are not part of this project: they live at [labor.wenmarpro.com](https://labor.wenmarpro.com), which asks Wenmar for every figure.
+6. Labor times are not part of this project: they live at [Wenmar Repair](https://repair.wenmarpro.com), a separate product with its own figures.
 
 ## Contributing
 
