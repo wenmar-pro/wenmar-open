@@ -24,7 +24,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Removed
 
-- Labour figures left the open app. The `/v1/vehicles/{id}/labor`, `/v1/vin/{vin}/labor` and `/v1/jobs/{job}/vehicles` routes, the overview's `labor` block, the `wenmar_labor` MCP tool, the vehicle-job pages and the labour suggestion form, `wenmar-open labor vehicle|vin`, the npm client's `labor`, `vinLabor` and `jobVehicles`, and the `labor` and `labor_ai` shop datasets are gone. The job list stays open: `/v1/jobs`, `/v1/jobs/{job}`, its pages, `wenmar-open labor jobs|job` and the `jobs` dataset. Labour hours are at `labor.wenmarpro.com`, which asks Wenmar for every figure.
+- Labour figures left the open app. The `/v1/vehicles/{id}/labor`, `/v1/vin/{vin}/labor` and `/v1/jobs/{job}/vehicles` routes, the overview's `labor` block, the `wenmar_labor` MCP tool, the vehicle-job pages and the labour suggestion form, `wenmar-open labor vehicle|vin`, the npm client's `labor`, `vinLabor` and `jobVehicles`, and the `labor` and `labor_ai` shop datasets are gone. The job list stays open: `/v1/jobs`, `/v1/jobs/{job}`, its pages, `wenmar-open labor jobs|job` and the `jobs` dataset. Labour hours are at Wenmar Repair (`repair.wenmarpro.com`), which asks Wenmar for every figure.
 
 ## [0.5.0] - 2026-11-10
 

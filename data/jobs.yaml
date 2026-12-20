@@ -393,7 +393,7 @@ jobs:
       - "exhaust repair"
       - "catalytic converter replacement"
   # Added 2026-11-01, drafted by Claude for the owner's review: the big jobs whose
-  # time varies most between vehicles (tier 1 of wenmar-labor's jobs-proposed.md).
+  # time varies most between vehicles (tier 1 of wenmar-repair's jobs-proposed.md).
   - id: heater-core-replacement
     name: "Replace the heater core"
     system: hvac
@@ -603,7 +603,7 @@ jobs:
       - "refit everything removed with new gaskets, and clear the codes"
     excludes:
       - "intake manifold gasket replacement on its own"
-  # Small jobs: one reference time for every vehicle (in wenmar-labor),
+  # Small jobs: one reference time for every vehicle (in wenmar-repair),
   # never asked vehicle by vehicle.
   - id: wiper-blades
     name: "Replace the front wiper blades"

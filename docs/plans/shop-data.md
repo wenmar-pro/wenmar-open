@@ -444,9 +444,9 @@ Some bulletins are about maintenance, and NHTSA hosts the document, so the site 
 - **Recall fields the draft left out,** for rows since 2010: the manufacturer's own campaign number (81%), which is what a dealer looks a recall up by; the date owners were notified (98%); the build-date range (36%), which can be compared with the date on the door sticker; and the affected part number (67%). Add `mfr_campaign`, `owner_notified`, `built_from`, `built_to` and `part_number` to the recall tables and answers.
 - **Complaints and investigations** sit beside the recall files (`static.nhtsa.gov/odi/ffdd/cmpl/` and `/inv/`, both present). Complaint counts by component give "what owners report most on this model year", and an open investigation is an early warning before a recall. Not measured yet. Candidates for a phase after 2, as counts and investigation summaries only, never the owners' free text.
 
-## Phase 6 (future): labour times from Wenmar's own estimates
+## Phase 6 (moved): labour times are at Wenmar Repair
 
-Not scheduled. Planned now so that the earlier phases leave room for it.
+Labour times are no longer offered by Wenmar Open. They live at [Wenmar Repair](https://repair.wenmarpro.com), a separate product with its own figures. This section records the original plan only.
 
 ### What it is, and what it must not be
 
@@ -574,9 +574,9 @@ These need no data source, only arithmetic or public physical constants, and fit
 - A reader for fuel trims and for OBD-II readiness monitors: what each monitor needs before it will run. Written in our own words, as phase 3 is.
 - Shop business: effective labour rate, technician efficiency and productivity, break-even hours a day, parts markup against margin. Some exist already; check `shop-math` before adding.
 
-### From Wenmar Pro, as labour times will be
+### From Wenmar Pro, as labour times do at Wenmar Repair
 
-Each needs shops to opt in and a minimum sample before anything is published, exactly as phase 6 describes:
+Each needs shops to opt in and a minimum sample before anything is published, as the Wenmar Repair plan describes:
 
 - Labour rates by province and by shop type.
 - The parts that go with a job: "front pads on this truck usually also take hardware and one rotor in three".
@@ -682,7 +682,7 @@ Shape of `GET /v1/vin/{vin}/overview`. The values are invented to show the shape
   - No free, redistributable source covers fitment by vehicle. The BCI data book is sold, and the battery makers' lookup tools are their own compiled data under site terms that forbid copying.
   - The group sizes themselves (dimensions, terminal layout) are facts and could be published.
   - A licence-clean route to fitment would be shop-contributed data. A Wenmar Pro shop records the group it installed on a VIN, and the counts by year/make/model/engine are published openly once enough shops agree. That is a product decision, not a data download. It would also be a strong marketing story ("built from real installs").
-- **Repair procedures and other publishers' labour guides:** these are proprietary (OEM, MOTOR, Mitchell, ALLDATA). Wenmar's own labour estimates are phase 6. Fluids are phase 5, and maintenance schedules have their own section above.
+- **Repair procedures and other publishers' labour guides:** these are proprietary (OEM, MOTOR, Mitchell, ALLDATA). Wenmar's own labour estimates live at [Wenmar Repair](https://repair.wenmarpro.com), not in this project. Fluids are phase 5, and maintenance schedules have their own section above.
 - **Complaints:** they come from the same NHTSA ODI downloads and could be added cheaply after phase 2, as counts by component only, never the owners' free text. Left out of this plan to keep its scope down.
 - **Recall by VIN:** neither government publishes it (see phase 1).
 
