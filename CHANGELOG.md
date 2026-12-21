@@ -4,6 +4,14 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- Five parts under "Hybrid and electric drive" in the parts list (`data/components.yaml`): `drive-motor`,
+  `drive-inverter`, `onboard-charger`, `dc-dc-converter` and `battery-thermal`. Recalls and bulletins filed under
+  NHTSA's traction motor, motor controller, charging module and battery thermal paths now link to them, so a
+  vehicle's page and `counts.components` in the API and MCP can group them; `traction-battery` no longer stands
+  alone for every electric drive bulletin. The DC-DC converter has no NHTSA path yet: jobs name it.
+
 ## [0.6.0] - 2026-12-11
 
 ### Added
