@@ -35,12 +35,16 @@ struct Inner {
     shop: Option<ShopDb>,
     config: Config,
     limiter: Limiter,
+    /// Web pages from one address in a minute.
+    page_limiter: Limiter,
     /// Reports from one address in a minute.
     feedback_each: Limiter,
     /// Reports from everyone in a minute.
     feedback_all: Limiter,
     /// One place for every request being answered.
     places: Semaphore,
+    /// One place for every web page being answered.
+    page_places: Semaphore,
     etag_text: String,
     etag: HeaderValue,
     data_version: HeaderValue,
@@ -118,9 +122,11 @@ impl AppState {
         Ok(AppState {
             inner: Arc::new(Inner {
                 limiter: Limiter::new(config.requests_per_minute),
+                page_limiter: Limiter::new(config.pages_per_minute),
                 feedback_each: Limiter::new(crate::site::feedback::PER_ADDRESS),
                 feedback_all: Limiter::new(crate::site::feedback::IN_ALL),
                 places: Semaphore::new(crate::MOST_IN_FLIGHT),
+                page_places: Semaphore::new(crate::MOST_PAGES_IN_FLIGHT),
                 etag: header(&etag_text),
                 data_version: header(&db.meta().data_version),
                 etag_text,
@@ -176,6 +182,11 @@ impl AppState {
         &self.inner.limiter
     }
 
+    /// Counts web pages, which have a lower limit than the API.
+    pub fn page_limiter(&self) -> &Limiter {
+        &self.inner.page_limiter
+    }
+
     /// Reports from one address in a minute: `site::feedback::PER_ADDRESS`.
     pub fn feedback_each(&self) -> &Limiter {
         &self.inner.feedback_each
@@ -189,6 +200,10 @@ impl AppState {
     /// The places for requests being answered: [`crate::MOST_IN_FLIGHT`].
     pub fn places(&self) -> &Semaphore {
         &self.inner.places
+    }
+
+    pub fn page_places(&self) -> &Semaphore {
+        &self.inner.page_places
     }
 
     pub fn etag_text(&self) -> &str {

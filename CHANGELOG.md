@@ -12,6 +12,11 @@ All notable changes to this project are recorded here. The format follows [Keep 
   vehicle's page and `counts.components` in the API and MCP can group them; `traction-battery` no longer stands
   alone for every electric drive bulletin. The DC-DC converter has no NHTSA path yet: jobs name it.
 
+### Changed
+
+- Web pages have a limit of their own, 60 a minute from one address (`OPEN_PAGE_LIMIT`). The API and MCP keep theirs, `OPEN_RATE_LIMIT`. At most 32 pages are answered at once, so a crawler with many addresses cannot take the API's places.
+- The pages no longer link API answers under `/v1`, which crawlers followed: the links go to `/docs`, and the `application/json` alternate is gone from the head. The Markdown versions still name them. `robots.txt` keeps AI crawlers off `/v1/` except the OpenAPI description, and names `meta-webindexer`; assistants' fetchers are welcome as before.
+
 ## [0.6.0] - 2026-12-11
 
 ### Added

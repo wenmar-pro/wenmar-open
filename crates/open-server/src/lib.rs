@@ -76,6 +76,11 @@ pub const MOST_URI: usize = 8 * 1024;
 /// they wait: 512 heads of 32 KB are 16 MB.
 pub const MOST_IN_FLIGHT: usize = 512;
 
+/// Most of those that may be web pages. A crawler sends from many addresses,
+/// so the limit per address does not hold it: this one does, and leaves the
+/// API and MCP their places.
+pub const MOST_PAGES_IN_FLIGHT: usize = 32;
+
 /// Longest a request may take before it is answered with 503.
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -105,11 +110,20 @@ async fn short_enough(request: Request, next: Next) -> Response {
 
 /// Answers 503 at once when [`MOST_IN_FLIGHT`] requests are already being
 /// answered, so requests that wait cannot pile up without limit. `/health`
-/// always gets through: the deploy proxy calls it every few seconds.
+/// always gets through: the deploy proxy calls it every few seconds. A web
+/// page also needs one of the [`MOST_PAGES_IN_FLIGHT`] places for pages.
 async fn in_flight(State(state): State<AppState>, request: Request, next: Next) -> Response {
     if request.uri().path() == "/health" {
         return next.run(request).await;
     }
+    let _page = if site::counts_as_page(request.method(), request.uri().path()) {
+        match state.page_places().try_acquire() {
+            Ok(place) => Some(place),
+            Err(_) => return ApiError::Unavailable.into_response(),
+        }
+    } else {
+        None
+    };
     let Ok(_place) = state.places().try_acquire() else {
         return ApiError::Unavailable.into_response();
     };

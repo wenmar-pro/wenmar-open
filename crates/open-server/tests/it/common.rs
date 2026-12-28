@@ -375,6 +375,7 @@ pub fn config(fixture: &Fixture) -> Config {
         vin_cache_rows: 200_000,
         trusted_proxies: 0,
         requests_per_minute: 600,
+        pages_per_minute: 600,
         base_url: "https://open.example".to_owned(),
         feedback_email: None,
         github_repo: "wenmar-pro/wenmar-open".to_owned(),
@@ -1095,24 +1096,9 @@ pub async fn markdown(app: &TestApp, path: &str) -> String {
         )),
         "{html_path}"
     );
-    // Where the page names its data as JSON, that address answers.
-    if let Some(json_path) = json_alternate(&html) {
-        assert!(json_path.starts_with("/v1/"), "{html_path}: {json_path}");
-        let response = app.get(&json_path).await;
-        assert_eq!(response.status(), StatusCode::OK, "{json_path}");
-        assert_eq!(
-            header(&response, "content-type"),
-            "application/json",
-            "{json_path}"
-        );
-    }
+    // A page leads to the API by `/docs`, never to one of its answers.
+    assert!(!html.contains(r#"href="/v1"#), "{html_path}");
     text
-}
-
-/// The address a page's head gives for its data as JSON, when it gives one.
-pub fn json_alternate(html: &str) -> Option<String> {
-    let (_, rest) = html.split_once(r#"<link rel="alternate" type="application/json" href=""#)?;
-    Some(rest.split_once('"')?.0.to_owned())
 }
 
 /// What the head of every page has for someone who shares the page, and

@@ -47,7 +47,7 @@ async fn the_model_year_page_says_which_open_investigations_list_it() {
     // Neither the audit query nor the closed investigation.
     assert!(!html.contains("AQ22002") && !html.contains("PE22001"));
     assert!(html.contains(
-        r#"<p class="note">From NHTSA's investigation file, as of 2026-10-12. <a href="/v1/vehicles/2023_hyundai_kona/investigations">The JSON</a> has NHTSA's summary of each.</p>"#
+        r#"<p class="note">From NHTSA's investigation file, as of 2026-10-12. <a href="/docs">The API and MCP server</a> have NHTSA's summary of each.</p>"#
     ), "{html}");
     // The section is between the table about the vehicle and the trims.
     let vehicle = html.find("<caption>Vehicle</caption>").unwrap();
@@ -163,7 +163,7 @@ async fn a_campaign_page_says_which_investigations_led_to_it() {
         .unwrap();
     assert!(first < second);
     assert!(!html.contains("Led to recall"));
-    assert!(html.contains(r#"<a href="/v1/recalls/nhtsa/19V888000/investigations">The JSON</a>"#));
+    assert!(html.contains(r#"<a href="/docs">The API and MCP server</a> have NHTSA's summary"#));
     // After the vehicles, before the official lookups.
     let vehicles = html
         .find("<caption>Vehicles this campaign lists</caption>")

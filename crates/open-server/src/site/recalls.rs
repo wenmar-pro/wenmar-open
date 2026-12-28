@@ -499,7 +499,6 @@ pub async fn model_year_section(
     };
     let page = Page::new(&state, seo::title(&format!("{name} recalls")), description)
         .with_markdown(&format!("{path}.md"))
-        .with_json(&format!("/v1/vehicles/{}/recalls", answer.vehicle.id))
         .in_section("makes")
         .under(vec![
             ("Makes".to_owned(), "/makes".to_owned()),
@@ -583,7 +582,6 @@ struct CampaignPage {
     dated: String,
     lookup: RecallLookup,
     attribution: Vec<String>,
-    json_path: String,
     report: report::ReportLinks,
     /// The NHTSA investigations that led to the campaign. `None` when
     /// there is none, and on a server that holds none.
@@ -925,7 +923,6 @@ pub async fn campaign(
     );
     let page = Page::new(&state, seo::title(&heading), description.clone())
         .with_markdown(&format!("{path}.md"))
-        .with_json(&format!("/v1{path}"))
         .with_mono()
         .as_article()
         .under(vec![("Recalls".to_owned(), "/recalls".to_owned())]);
@@ -962,7 +959,6 @@ pub async fn campaign(
             vehicles,
             vehicles_total: found.vehicles.len(),
             dated: dated(found.as_of.as_ref()),
-            json_path: format!("/v1/recalls/{}/{}", found.source, found.campaign),
             lookup: found.lookup,
             attribution: found.attribution,
             report,

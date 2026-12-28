@@ -14,6 +14,7 @@ use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
 use crate::error::ApiError;
+use crate::site;
 use crate::state::AppState;
 
 /// Most addresses counted in one minute. Beyond this, new addresses are let
@@ -113,8 +114,10 @@ pub fn client_ip(headers: &HeaderMap, peer: Option<IpAddr>, trusted_proxies: usi
         .unwrap_or(fallback)
 }
 
-/// Refuses a request from an address that is over the limit. `/health` is
-/// never counted: the deploy proxy calls it every few seconds.
+/// Refuses a request from an address that is over the limit, or a web page
+/// from one that is over the pages' lower limit: the pages are for people,
+/// and a program has the API. `/health` is never counted: the deploy proxy
+/// calls it every few seconds.
 pub async fn limit(State(state): State<AppState>, request: Request, next: Next) -> Response {
     if request.uri().path() == "/health" {
         return next.run(request).await;
@@ -124,7 +127,15 @@ pub async fn limit(State(state): State<AppState>, request: Request, next: Next) 
         .get::<ConnectInfo<SocketAddr>>()
         .map(|info| info.0.ip());
     let address = client_ip(request.headers(), peer, state.config().trusted_proxies);
-    match state.limiter().check(address, Instant::now()) {
+    let now = Instant::now();
+    let checked = state.limiter().check(address, now).and_then(|()| {
+        if site::counts_as_page(request.method(), request.uri().path()) {
+            state.page_limiter().check(address, now)
+        } else {
+            Ok(())
+        }
+    });
+    match checked {
         Ok(()) => next.run(request).await,
         Err(retry_after) => {
             tracing::warn!(%address, "over the abuse ceiling");

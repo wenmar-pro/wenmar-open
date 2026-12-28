@@ -50,11 +50,16 @@ async fn robots_txt_states_a_policy_for_ai_crawlers() {
     // page to see that it is not to be indexed.
     assert_eq!(groups[0], (vec!["*"], vec!["Allow: /"]));
     // Crawlers that build training sets or AI search indexes: everything
-    // but single VINs, as pages and as API answers.
+    // but single VINs and the API's answers.
     let (crawlers, rules) = &groups[1];
     assert_eq!(
         rules,
-        &["Allow: /", "Disallow: /vin/", "Disallow: /v1/vin/"]
+        &[
+            "Allow: /",
+            "Disallow: /vin/",
+            "Disallow: /v1/",
+            "Allow: /v1/openapi.json"
+        ]
     );
     for token in [
         "GPTBot",
@@ -66,6 +71,7 @@ async fn robots_txt_states_a_policy_for_ai_crawlers() {
         "Applebot-Extended",
         "Amazonbot",
         "meta-externalagent",
+        "meta-webindexer",
         "CCBot",
     ] {
         assert!(crawlers.contains(&token), "{token}");
@@ -108,20 +114,22 @@ async fn robots_txt_states_a_policy_for_ai_crawlers() {
         "/codes",
         "/codes/P0420",
         "/makes/honda/civic/2019/codes/P0420",
-        "/v1/bulletins",
-        "/v1/recalls",
         "/wmi/KM8",
         "/guides/wmi",
         "/docs",
         "/llms.txt",
         "/llms-full.txt",
         "/v1/openapi.json",
-        "/v1/vehicles/years",
     ] {
         assert!(allowed(crawler, path), "a crawler is kept from {path}");
         assert!(allowed(&groups[2].1, path), "a fetcher is kept from {path}");
     }
-    for path in ["/vin/KM8K2CAB4PU001140", "/v1/vin/KM8K2CAB4PU001140"] {
+    for path in [
+        "/vin/KM8K2CAB4PU001140",
+        "/v1/vin/KM8K2CAB4PU001140",
+        "/v1/recalls",
+        "/v1/vehicles/years",
+    ] {
         assert!(!allowed(crawler, path), "a crawler may fetch {path}");
         assert!(
             allowed(&groups[0].1, path),

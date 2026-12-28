@@ -40,7 +40,7 @@ Result pages for single VINs never appear in a search engine: they carry `noinde
 
 ## AI crawlers
 
-`robots.txt` sets the policy; there is nothing to submit. It welcomes the crawlers that build training sets and AI search indexes on everything except single VINs, and welcomes the fetchers that act for one person everywhere. The tokens and their sources are in `crates/open-server/src/site/seo.rs`. Re-read the operators' pages twice a year: tokens are renamed and added.
+`robots.txt` sets the policy; there is nothing to submit. It welcomes the crawlers that build training sets and AI search indexes on every page except single VINs, keeps them off the API's answers under `/v1/` (they repeat the pages), and welcomes the fetchers that act for one person everywhere. The tokens and their sources are in `crates/open-server/src/site/seo.rs`. Re-read the operators' pages twice a year: tokens are renamed and added.
 
 - Anthropic: <https://privacy.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler>
 - OpenAI: <https://developers.openai.com/api/docs/bots>
@@ -51,7 +51,7 @@ Result pages for single VINs never appear in a search engine: they carry `noinde
 
 **To see whether assistants use the service,** look in the proxy's log for requests to `/v1/vin/` and `/mcp` whose user agent is `Claude-User`, `ChatGPT-User`, `Perplexity-User` or a similar name. Remember what `docs/deploy.md` says of that log: it holds whole VINs.
 
-**The request limit and assistants.** The limit is 600 requests a minute for one address. An assistant's requests come from its company's servers, so many people's questions arrive from a few addresses: Anthropic's from `160.79.104.0/21`. If the service's log shows `over the abuse ceiling` for such an address, raise `OPEN_RATE_LIMIT`.
+**The request limit and assistants.** The limit is 600 requests a minute for one address, and 60 a minute for web pages (`OPEN_PAGE_LIMIT`). An assistant's requests come from its company's servers, so many people's questions arrive from a few addresses: Anthropic's from `160.79.104.0/21`. If the service's log shows `over the abuse ceiling` for such an address, raise `OPEN_RATE_LIMIT`, or `OPEN_PAGE_LIMIT` if it was reading pages.
 
 ## The MCP Registry
 

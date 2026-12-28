@@ -39,7 +39,6 @@ pub async fn index(State(state): State<AppState>) -> Response {
          one includes and excludes, so an estimate and the final bill agree.",
     )
     .with_markdown("/jobs.md")
-    .with_json("/v1/jobs")
     .describing(vec![jsonld::organization(&state.config().base_url)])
     .indexed(&state, "/jobs");
     site::html(
@@ -186,7 +185,6 @@ pub async fn job(
     );
     let page = Page::new(&state, seo::title(&found.name), description)
         .with_markdown(&format!("{path}.md"))
-        .with_json(&format!("/v1{path}"))
         .under(vec![("Jobs".to_owned(), "/jobs".to_owned())]);
     let trail = page.trail(&found.name);
     let page = page.describing(vec![trail]).indexed(&state, &path);

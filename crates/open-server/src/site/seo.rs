@@ -51,11 +51,11 @@ fn text(content_type: &'static str, body: String) -> Response {
 }
 
 /// Crawlers that build AI training sets or AI search indexes, by the
-/// tokens their operators publish. They are welcome on everything but
-/// single VINs. `Google-Extended` and `Applebot-Extended` are not crawlers:
+/// tokens their operators publish. They are welcome on every page but those
+/// of single VINs, and not on the API: its answers are the pages' data again. `Google-Extended` and `Applebot-Extended` are not crawlers:
 /// they are the names under which Google and Apple take instructions about
 /// AI use.
-pub const AI_CRAWLERS: [&str; 13] = [
+pub const AI_CRAWLERS: [&str; 14] = [
     "GPTBot",
     "OAI-SearchBot",
     "ClaudeBot",
@@ -65,6 +65,7 @@ pub const AI_CRAWLERS: [&str; 13] = [
     "Applebot-Extended",
     "Amazonbot",
     "meta-externalagent",
+    "meta-webindexer",
     "CCBot",
     "MistralAI-Training",
     "MistralAI-Index",
@@ -106,10 +107,12 @@ User-agent: *
 Allow: /
 
 # Crawlers that build AI training sets or AI search indexes: welcome
-# everywhere except the pages and API answers for single VINs.
+# on every page except those for single VINs. The API is for programs that
+# answer a person, not for crawling; its description may be read.
 {}Allow: /
 Disallow: /vin/
-Disallow: /v1/vin/
+Disallow: /v1/
+Allow: /v1/openapi.json
 
 # Fetchers that act for one person who asked an assistant a question:
 # welcome everywhere, a VIN decode included.
@@ -619,7 +622,7 @@ mod tests {
             );
         }
         let robots = robots_text("https://open.example");
-        assert_eq!(robots.matches("User-agent: ").count(), 1 + 13 + 8);
+        assert_eq!(robots.matches("User-agent: ").count(), 1 + 14 + 8);
         assert_eq!(robots.matches("Disallow: ").count(), 2);
     }
 

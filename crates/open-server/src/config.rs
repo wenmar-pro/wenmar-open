@@ -48,6 +48,9 @@ pub struct Config {
     /// `OPEN_RATE_LIMIT`: requests one address may make in a minute.
     /// Default 600.
     pub requests_per_minute: u32,
+    /// `OPEN_PAGE_LIMIT`: web pages one address may load in a minute, within
+    /// the limit above. The API and MCP are not held to it. Default 60.
+    pub pages_per_minute: u32,
     /// `OPEN_BASE_URL`: the public address, used in absolute links.
     pub base_url: String,
     /// `OPEN_FEEDBACK_EMAIL`: where "report an error by email" sends mail.
@@ -175,6 +178,7 @@ impl Config {
             )?,
             trusted_proxies: number(&lookup, "OPEN_TRUSTED_PROXIES", 0)?,
             requests_per_minute: number(&lookup, "OPEN_RATE_LIMIT", 600u32)?.max(1),
+            pages_per_minute: number(&lookup, "OPEN_PAGE_LIMIT", 60u32)?.max(1),
             base_url,
             feedback_email,
             github_repo,
@@ -206,6 +210,7 @@ mod tests {
         assert_eq!(config.vin_cache_rows, 200_000);
         assert_eq!(config.trusted_proxies, 0);
         assert_eq!(config.requests_per_minute, 600);
+        assert_eq!(config.pages_per_minute, 60);
         assert_eq!(config.base_url, "https://open.wenmarpro.com");
         assert_eq!(config.shop_data, None);
     }

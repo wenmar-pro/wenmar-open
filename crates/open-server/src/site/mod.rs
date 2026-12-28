@@ -84,9 +84,6 @@ pub struct Page {
     pub canonical: Option<String>,
     /// The address of the Markdown version, when there is one.
     pub markdown: Option<String>,
-    /// The address under `/v1` that answers with the page's data as JSON,
-    /// when one does.
-    pub json: Option<String>,
     /// Whether search engines may index the page.
     pub index: bool,
     pub data_version: String,
@@ -127,7 +124,6 @@ impl Page {
             description: description.into(),
             canonical: None,
             markdown: None,
-            json: None,
             index: false,
             data_version: state.db().meta().data_version.clone(),
             asset_version: crate::BUILD_ID,
@@ -174,12 +170,6 @@ impl Page {
     /// Says the page has a Markdown version at `path`.
     pub fn with_markdown(mut self, path: &str) -> Page {
         self.markdown = Some(path.to_owned());
-        self
-    }
-
-    /// Says the page's data is answered as JSON at `path`, under `/v1`.
-    pub fn with_json(mut self, path: &str) -> Page {
-        self.json = Some(path.to_owned());
         self
     }
 
@@ -318,6 +308,17 @@ fn is_page(method: &Method, path: &str) -> bool {
         || path == "/health")
 }
 
+/// Whether a request counts against the pages' own limit: a page for a person
+/// or its Markdown version, but not the site's files or what a crawler reads
+/// to find its way.
+pub fn counts_as_page(method: &Method, path: &str) -> bool {
+    is_page(method, path)
+        && !path.starts_with("/assets/")
+        && !path.starts_with("/sitemap")
+        && !path.starts_with("/llms")
+        && path != "/robots.txt"
+}
+
 /// What a browser may do with any page of this site, whatever its status.
 pub fn secure(headers: &mut HeaderMap) {
     headers.insert(
@@ -416,7 +417,7 @@ pub async fn page_refusals(
     let (heading, message) = match status {
         StatusCode::TOO_MANY_REQUESTS => (
             "Too many requests",
-            "More requests came from this address in one minute than the limit allows. Wait a minute and try again.",
+            "More requests came from this address in one minute than the limit allows. Wait a minute and try again. To look up many vehicles, use the free API or MCP server, described at /docs.",
         ),
         StatusCode::URI_TOO_LONG => (
             "That address is too long",

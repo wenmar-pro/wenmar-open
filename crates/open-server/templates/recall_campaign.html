@@ -39,7 +39,7 @@
 </tbody>
 </table>
 {% if vehicles_total > vehicles.len() -%}
-<p class="note">The first {{ vehicles.len() }} of {{ vehicles_total }} vehicles are shown. <a href="{{ json_path }}">The JSON</a> has them all.</p>
+<p class="note">The first {{ vehicles.len() }} of {{ vehicles_total }} vehicles are shown. <a href="/docs">The API and MCP server</a> have them all.</p>
 {% endif -%}
 <p class="note">A vehicle with no link is not in this site's catalog, which covers cars, multipurpose vehicles and trucks by model year. The campaign is from data {{ dated }}.</p>
 {% if let Some(found) = investigations -%}
@@ -53,7 +53,7 @@
 {% endfor -%}
 </tbody>
 </table>
-<p class="note">From NHTSA's investigation file, {{ found.dated }}. <a href="{{ found.json_path }}">The JSON</a> has NHTSA's summary of each.</p>
+<p class="note">From NHTSA's investigation file, {{ found.dated }}. <a href="/docs">The API and MCP server</a> have NHTSA's summary of each.</p>
 {% endif -%}
 {% if !bulletins.is_empty() -%}
 <h2 id="bulletins">Bulletins for the same vehicles and component</h2>

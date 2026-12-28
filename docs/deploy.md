@@ -294,6 +294,7 @@ The same holds for a deploy that changes the server and not the data. The `ETag`
 | `OPEN_BASE_URL` | `https://open.wenmarpro.com` | The public address, used in links. |
 | `OPEN_TRUSTED_PROXIES` | `0` | Reverse proxies in front that add to `X-Forwarded-For`. `1` in production. |
 | `OPEN_RATE_LIMIT` | `600` | Requests one address may make in a minute. |
+| `OPEN_PAGE_LIMIT` | `60` | Web pages one address may load in a minute, within `OPEN_RATE_LIMIT`. The API and MCP are not held to it. |
 | `OPEN_CONNECTIONS` | `4` | Connection slots. Each holds two read-only connections to the data file and builds its own catalog index, a few megabytes. Production uses `2`; with two slots, a batch of VINs is decoded on one connection at a time. |
 | `OPEN_VIN_CACHE_ROWS` | `200000` | Pattern rows of the data file kept between VIN decodes, shared by every slot. A VIN whose rows are kept decodes with no query. A row takes about 190 bytes. The selection cache follows at a quarter as many answers, so this lowers both. `0` turns the cache off. Production uses `50000`: about 10 MB of rows and 12,500 answers. |
 | `OPEN_FEEDBACK_EMAIL` | none | Where "Report an error by email" sends mail. Unset: no email link is shown. |
@@ -314,6 +315,7 @@ These are fixed in the code. They keep one client, or a few, from using up the c
 | Request head: request line and all headers | 32 KB | `431` from the HTTP layer, with no JSON body, and the connection is closed |
 | Request body | 16 KB | `413` with code `payload_too_large` |
 | Requests being answered at once | 512 | `503` with code `unavailable`, at once |
+| Web pages among those | 32 | the same `503`, as a page |
 | Time to answer a request | 10 seconds | `503` with code `unavailable` |
 | Connections open at once | 1,024 | Further connections wait until one closes |
 | Time for a connection to send a request head, including the wait between two requests on a connection kept open | 120 seconds | The connection is closed |
@@ -321,7 +323,7 @@ These are fixed in the code. They keep one client, or a few, from using up the c
 
 `/health` is exempt from the request limit and from the abuse ceiling, so the proxy's check is answered while the service is refusing other requests. It is not exempt from the connection limit.
 
-No other address is exempt and none has a ceiling of its own: the recall routes, the overview routes, the recall pages and `/mcp` count against the same `OPEN_RATE_LIMIT` as a VIN decode. The test `tests/it/limit_routes.rs` walks every route of the OpenAPI description and holds that. `/feedback` has two further limits on top (see "Settings").
+No other address is exempt: the recall routes, the overview routes, the recall pages and `/mcp` count against the same `OPEN_RATE_LIMIT` as a VIN decode. The test `tests/it/limit_routes.rs` walks every route of the OpenAPI description and holds that. Web pages also count against the lower `OPEN_PAGE_LIMIT`. `/feedback` has two further limits on top (see "Settings").
 
 The 120 seconds must stay longer than the time the proxy keeps an idle connection to the service open, so that the proxy closes first. If the proxy's log ever shows `502` for requests the service never logged, compare the two.
 

@@ -61,7 +61,7 @@ An error is `{ "error": { "code", "message", "details" } }` with a fitting HTTP 
 
 Recall answers always carry `may_apply: true`, the day each country's data was current (`as_of`), and a `lookup` object with NHTSA's and Transport Canada's lookups by VIN. Neither government publishes recalls by VIN as data, so nothing here says a recall applies to a VIN. A server run without recall data answers the recall routes `404` with the code `dataset_unavailable`; `GET /v1/meta` lists the datasets a server holds.
 
-One address may make 600 requests a minute. Over that the answer is `429` with a `Retry-After` header. The limit exists so that one client cannot slow the service for everyone. For the same reason an address (path and query string) may be 8 KB and a request's headers 32 KB, and when the server is too busy to answer the answer is `503` with a `Retry-After` header.
+One address may make 600 requests a minute. Over that the answer is `429` with a `Retry-After` header. The limit exists so that one client cannot slow the service for everyone. Web pages have a lower limit, 60 a minute, because they are for people to read. For the same reason an address (path and query string) may be 8 KB and a request's headers 32 KB, and when the server is too busy to answer the answer is `503` with a `Retry-After` header.
 
 Fields and endpoints are only ever added.
 

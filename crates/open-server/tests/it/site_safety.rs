@@ -50,7 +50,7 @@ async fn the_model_year_page_has_every_rating_with_nhtsas_description() {
         .collect();
     assert!(places[0] < places[1] && places[1] < places[2]);
     assert!(html.contains(
-        r#"<p class="note">Stars are NHTSA's, from 1 to 5, each for the vehicle NHTSA names in its row: a model year can have several ratings, and they can differ. From NHTSA's file as of 2026-08-07. See <a href="https://www.nhtsa.gov/ratings">NHTSA's ratings</a>, or <a href="/v1/vehicles/2023_hyundai_kona/safety">the JSON</a>, which also lists safety features.</p>"#
+        r#"<p class="note">Stars are NHTSA's, from 1 to 5, each for the vehicle NHTSA names in its row: a model year can have several ratings, and they can differ. From NHTSA's file as of 2026-08-07. See <a href="https://www.nhtsa.gov/ratings">NHTSA's ratings</a>, or <a href="/docs">the API</a>, which also lists safety features.</p>"#
     ), "{html}");
     // After the engines, before the other years and the links.
     let engines = html.find("<caption>Engines</caption>").unwrap();

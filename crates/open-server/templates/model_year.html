@@ -88,7 +88,7 @@
 {% endfor -%}
 </tbody>
 </table>
-<p class="note">Stars are NHTSA's, from 1 to 5, each for the vehicle NHTSA names in its row: a model year can have several ratings, and they can differ. From NHTSA's file as of {{ section.as_of }}. See <a href="{{ section.source_url }}">NHTSA's ratings</a>, or <a href="{{ section.json_path }}">the JSON</a>, which also lists safety features.</p>
+<p class="note">Stars are NHTSA's, from 1 to 5, each for the vehicle NHTSA names in its row: a model year can have several ratings, and they can differ. From NHTSA's file as of {{ section.as_of }}. See <a href="{{ section.source_url }}">NHTSA's ratings</a>, or <a href="/docs">the API</a>, which also lists safety features.</p>
 {% endif -%}
 {% if let Some(brief) = fuel -%}
 {% if !brief.fuel.is_empty() -%}

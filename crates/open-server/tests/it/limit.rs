@@ -83,3 +83,32 @@ async fn a_forged_forwarded_header_does_not_escape_the_ceiling() {
         StatusCode::OK
     );
 }
+
+#[tokio::test]
+async fn pages_have_a_lower_limit_and_the_api_goes_on() {
+    let app = common::app_with(|config| config.pages_per_minute = 2).await;
+    assert_eq!(app.get("/about").await.status(), StatusCode::OK);
+    assert_eq!(app.get("/docs").await.status(), StatusCode::OK);
+    let refused = app.get("/about").await;
+    assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+    assert!(refused.headers().contains_key("retry-after"));
+    for path in ["/v1/meta", "/robots.txt", "/llms.txt", "/sitemap.xml"] {
+        assert_eq!(app.get(path).await.status(), StatusCode::OK, "{path}");
+    }
+}
+
+#[tokio::test]
+async fn a_flood_of_pages_leaves_the_api_its_places() {
+    let app = common::app().await;
+    let _busy = app
+        .state
+        .page_places()
+        .try_acquire_many(open_server::MOST_PAGES_IN_FLIGHT as u32)
+        .unwrap();
+    let refused = app.get("/about").await;
+    assert_eq!(refused.status(), StatusCode::SERVICE_UNAVAILABLE);
+    assert!(refused.headers().contains_key("retry-after"));
+    for path in ["/v1/meta", "/llms.txt", "/health"] {
+        assert_eq!(app.get(path).await.status(), StatusCode::OK, "{path}");
+    }
+}

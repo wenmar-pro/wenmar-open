@@ -190,7 +190,7 @@ An answer changes only when the data does, about once a month.
 
 ## The limit
 
-One address may make 600 requests a minute. Over that the answer is `429` with the code `rate_limited` and a `Retry-After` header, in seconds. The limit exists so that one client cannot slow the service for everyone; ordinary use does not come near it.
+One address may make 600 requests a minute. Over that the answer is `429` with the code `rate_limited` and a `Retry-After` header, in seconds. The limit exists so that one client cannot slow the service for everyone; ordinary use does not come near it. Web pages have a lower limit, 60 a minute, because they are for people to read. Call the API or the MCP server instead of reading pages.
 
 - A server that calls the API on behalf of its users is one address. Cache catalog answers, as above.
 - A batch of 250 VINs is one request. Decode a list with `POST /v1/vin/batch`, not with 250 requests.

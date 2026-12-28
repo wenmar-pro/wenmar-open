@@ -55,6 +55,7 @@ pub fn render(page: Page, doc: Doc) -> Response {
 pub fn docs(state: &AppState) -> Doc {
     let base = &state.config().base_url;
     let limit = state.config().requests_per_minute;
+    let pages = state.config().pages_per_minute;
     let mut doc = Doc {
         title: "API".to_owned(),
         intro: "A free, self-hostable VIN decoder API and open source VIN lookup, with a catalog for vehicles by year, make, model, trim and engine. It needs no key and no account, and any website may call it from a browser.".to_owned(),
@@ -120,6 +121,7 @@ pub fn docs(state: &AppState) -> Doc {
                 "Limits",
                 &[
                     &format!("One address may make {limit} requests a minute. That is far more than a shop needs, and it exists only so that one client cannot slow the service for everyone. Over it, the answer is 429 with a Retry-After header saying how many seconds to wait."),
+                    &format!("The web pages have a lower limit, {pages} a minute, because they are for people to read. A program should use the API or the MCP server."),
                     "A batch holds at most 250 VINs (50 over MCP). A request body may be at most 16 KB.",
                 ],
             ),
