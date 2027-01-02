@@ -18,6 +18,17 @@ pub const KONA_BAD_CHECK: &str = "KM8K2CAB0PU001140";
 /// No manufacturer is registered for `ZZZ`.
 pub const UNKNOWN: &str = "ZZZK2CAB4PU001140";
 
+/// Opens a throwaway test database to write to. It does not wait for the
+/// disk after each statement: on a busy disk that wait was nearly all the
+/// time these tests took, and nothing here has to survive a power cut.
+pub fn writable(path: impl AsRef<std::path::Path>) -> Connection {
+    let connection = Connection::open(path).unwrap();
+    connection
+        .execute_batch("PRAGMA synchronous = OFF;")
+        .unwrap();
+    connection
+}
+
 /// A data file in a temporary directory, removed when dropped.
 pub struct Fixture {
     directory: TempDir,
@@ -37,7 +48,7 @@ fn build(schema_version: &str) -> Fixture {
     let fixture = Fixture {
         directory: tempfile::tempdir().unwrap(),
     };
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = writable(fixture.path());
     connection
         .execute_batch(wenmar_vin::sqlite::SCHEMA)
         .unwrap();

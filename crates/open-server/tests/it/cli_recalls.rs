@@ -863,7 +863,7 @@ async fn the_tool_gives_an_overview_its_crash_test_ratings_as_the_api_does() {
 /// file with `core_rows` added, and a shop file when `shop` is given.
 fn files_for(core_rows: &str, shop: Option<(&str, &str)>) -> tempfile::TempDir {
     let fixture = common::data_file();
-    let connection = rusqlite::Connection::open(fixture.path()).unwrap();
+    let connection = common::writable(fixture.path());
     connection.execute_batch(core_rows).unwrap();
     connection.close().unwrap();
     let directory = tempfile::tempdir().unwrap();

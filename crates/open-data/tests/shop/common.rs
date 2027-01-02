@@ -141,6 +141,17 @@ components:
     parent: engine
 ";
 
+/// Opens a throwaway test database to write to. It does not wait for the
+/// disk after each statement: on a busy disk that wait was nearly all the
+/// time these tests took, and nothing here has to survive a power cut.
+pub fn writable(path: impl AsRef<std::path::Path>) -> Connection {
+    let connection = Connection::open(path).unwrap();
+    connection
+        .execute_batch("PRAGMA synchronous = OFF;")
+        .unwrap();
+    connection
+}
+
 /// A temporary directory holding a fixture core file, removed when dropped.
 pub struct Scratch {
     directory: PathBuf,
@@ -155,7 +166,7 @@ impl Scratch {
         std::fs::write(directory.join("curated/shop/models.yaml"), MODELS_YAML).unwrap();
         std::fs::write(directory.join("curated/components.yaml"), COMPONENTS_YAML).unwrap();
         let scratch = Scratch { directory };
-        let connection = Connection::open(scratch.core()).unwrap();
+        let connection = writable(scratch.core());
         connection
             .execute_batch(wenmar_vin::sqlite::SCHEMA)
             .unwrap();
@@ -371,7 +382,7 @@ INSERT INTO wmi_make VALUES
 
 /// Adds [`WMI_ROWS`] to the scratch core file.
 pub fn add_wmi_rows(scratch: &Scratch) {
-    let connection = Connection::open(scratch.core()).unwrap();
+    let connection = writable(scratch.core());
     connection.execute_batch(WMI_ROWS).unwrap();
     connection.close().unwrap();
 }
@@ -477,7 +488,7 @@ UPDATE catalog_vehicle SET detail_id = 17599 WHERE year = 2019 AND model_id = 13
 
 /// Adds [`ENGINE_ROWS`] to the scratch core file.
 pub fn add_engines(scratch: &Scratch) {
-    let connection = Connection::open(scratch.core()).unwrap();
+    let connection = writable(scratch.core());
     connection.execute_batch(ENGINE_ROWS).unwrap();
 }
 

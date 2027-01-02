@@ -25,6 +25,17 @@ pub const HOSTILE: &str = "KM8K3CAB4PU001140";
 /// No manufacturer is registered for `ZZZ`.
 pub const UNKNOWN: &str = "ZZZK2CAB4PU001140";
 
+/// Opens a throwaway test database to write to. It does not wait for the
+/// disk after each statement: on a busy disk that wait was nearly all the
+/// time these tests took, and nothing here has to survive a power cut.
+pub fn writable(path: impl AsRef<std::path::Path>) -> Connection {
+    let connection = Connection::open(path).unwrap();
+    connection
+        .execute_batch("PRAGMA synchronous = OFF;")
+        .unwrap();
+    connection
+}
+
 /// A data file in a temporary directory, removed when dropped.
 pub struct Fixture {
     directory: TempDir,
@@ -170,7 +181,7 @@ INSERT INTO catalog_submodel_engine VALUES (2, 1);
 
 fn build(schema_version: &str, with_catalog: bool) -> Fixture {
     let fixture = Fixture::empty();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = writable(fixture.path());
     connection
         .execute_batch(wenmar_vin::sqlite::SCHEMA)
         .unwrap();
@@ -213,7 +224,7 @@ pub fn large_data_file() -> Fixture {
         "Atlas", "Arrow", "Bolt", "Civet", "Comet", "Delta", "Echo", "Falcon", "Gale", "Halo",
     ];
     let fixture = data_file();
-    let mut connection = Connection::open(fixture.path()).unwrap();
+    let mut connection = writable(fixture.path());
     let transaction = connection.transaction().unwrap();
     let mut vehicle = 1_000;
     for make in 0..i64::try_from(LARGE_MAKES).unwrap() {
@@ -294,7 +305,7 @@ pub fn old_data_file() -> Fixture {
 /// A SQLite file that is not a data file at all.
 pub fn other_sqlite_file() -> Fixture {
     let fixture = Fixture::empty();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = writable(fixture.path());
     connection
         .execute_batch("CREATE TABLE notes (body TEXT);")
         .unwrap();
@@ -314,7 +325,7 @@ pub fn add_shop_file(
     datasets: &str,
     rows: &str,
 ) {
-    let connection = Connection::open(fixture.shop_path()).unwrap();
+    let connection = writable(fixture.shop_path());
     connection
         .execute_batch(wenmar_shopdata::schema::META)
         .unwrap();
@@ -411,7 +422,7 @@ pub async fn app_with(change: impl FnOnce(&mut Config)) -> TestApp {
 /// test that needs something the small data file does not hold.
 pub async fn app_with_rows(rows: &str) -> TestApp {
     let fixture = data_file();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = writable(fixture.path());
     connection.execute_batch(rows).unwrap();
     connection.close().unwrap();
     app_over(fixture, |_| {}).await
@@ -1356,7 +1367,7 @@ pub fn hand_rows() -> String {
 /// and a shop file built against it, holding `datasets` and `rows`.
 pub async fn app_with_rows_and_shop(core_rows: &str, datasets: &str, rows: &str) -> TestApp {
     let fixture = data_file();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = writable(fixture.path());
     connection.execute_batch(core_rows).unwrap();
     connection.close().unwrap();
     add_shop_file(

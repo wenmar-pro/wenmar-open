@@ -425,7 +425,7 @@ fn a_file_that_is_not_a_data_file_is_refused() {
     assert_eq!(run.error()["error"]["code"], "data_invalid");
     // A database of something else.
     std::fs::remove_file(fixture.file()).unwrap();
-    let connection = rusqlite::Connection::open(fixture.file()).unwrap();
+    let connection = common::writable(fixture.file());
     connection
         .execute_batch("CREATE TABLE notes (body TEXT);")
         .unwrap();

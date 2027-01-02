@@ -72,7 +72,7 @@ async fn the_offline_engine_answers_every_question_as_the_api_does() {
     let app = common::app().await;
     // The same rows the application was opened over.
     let fixture = common::data_file();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = common::writable(fixture.path());
     let mut engine = Engine::new();
     let opened = ask(&mut engine, &connection, "open", &json!({}));
     assert!(opened.get("ok").is_some(), "{opened}");
@@ -492,8 +492,8 @@ async fn the_offline_engine_answers_recall_questions_as_the_api_does() {
         common::RECALL_DATASETS,
         &common::recall_rows(),
     );
-    let connection = Connection::open(fixture.path()).unwrap();
-    let shop = Connection::open(fixture.shop_path()).unwrap();
+    let connection = common::writable(fixture.path());
+    let shop = common::writable(fixture.shop_path());
     let mut engine = Engine::new();
     let opened = ask(&mut engine, &connection, "open", &json!({}));
     assert!(opened.get("ok").is_some(), "{opened}");
@@ -527,7 +527,7 @@ async fn the_offline_engine_answers_recall_questions_as_the_api_does() {
 async fn with_no_shop_file_the_engine_and_the_api_refuse_recall_questions_alike() {
     let app = common::app().await;
     let fixture = common::data_file();
-    let connection = Connection::open(fixture.path()).unwrap();
+    let connection = common::writable(fixture.path());
     let mut engine = Engine::new();
     let opened = ask(&mut engine, &connection, "open", &json!({}));
     assert!(opened.get("ok").is_some(), "{opened}");
@@ -713,8 +713,8 @@ async fn the_offline_engine_answers_overview_questions_as_the_api_does() {
             common::RECALL_DATASETS,
             &common::recall_rows(),
         );
-        let connection = Connection::open(fixture.path()).unwrap();
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let connection = common::writable(fixture.path());
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");
@@ -796,8 +796,8 @@ async fn the_offline_engine_answers_safety_questions_as_the_api_does() {
             datasets,
             &rows,
         );
-        let connection = Connection::open(fixture.path()).unwrap();
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let connection = common::writable(fixture.path());
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");
@@ -849,8 +849,8 @@ async fn the_offline_engine_gives_an_overview_its_crash_test_ratings_as_the_api_
         common::RECALL_AND_RATING_DATASETS,
         &format!("{}{}", common::recall_rows(), common::rating_rows()),
     );
-    let connection = Connection::open(fixture.path()).unwrap();
-    let shop = Connection::open(fixture.shop_path()).unwrap();
+    let connection = common::writable(fixture.path());
+    let shop = common::writable(fixture.shop_path());
     let mut engine = Engine::new();
     let opened = ask(&mut engine, &connection, "open", &json!({}));
     assert!(opened.get("ok").is_some(), "{opened}");
@@ -906,7 +906,7 @@ async fn the_offline_engine_answers_fuel_specs_fluids_and_tires_as_the_api_does(
             None => common::app_with_rows(common::TESTMAKE_ROWS).await,
         };
         let fixture = common::data_file();
-        let connection = Connection::open(fixture.path()).unwrap();
+        let connection = common::writable(fixture.path());
         connection.execute_batch(common::TESTMAKE_ROWS).unwrap();
         let (datasets, rows) = files
             .clone()
@@ -918,7 +918,7 @@ async fn the_offline_engine_answers_fuel_specs_fluids_and_tires_as_the_api_does(
             datasets,
             &rows,
         );
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");
@@ -1051,8 +1051,8 @@ async fn the_offline_engine_gives_what_owners_report_as_the_api_does() {
             datasets,
             &rows,
         );
-        let connection = Connection::open(fixture.path()).unwrap();
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let connection = common::writable(fixture.path());
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");
@@ -1202,8 +1202,8 @@ async fn the_offline_engine_answers_code_questions_as_the_api_does() {
             datasets,
             &rows,
         );
-        let connection = Connection::open(fixture.path()).unwrap();
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let connection = common::writable(fixture.path());
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");
@@ -1277,8 +1277,8 @@ async fn the_offline_engine_answers_job_questions_as_the_api_does() {
             datasets,
             &rows,
         );
-        let connection = Connection::open(fixture.path()).unwrap();
-        let shop = Connection::open(fixture.shop_path()).unwrap();
+        let connection = common::writable(fixture.path());
+        let shop = common::writable(fixture.shop_path());
         let mut engine = Engine::new();
         let opened = ask(&mut engine, &connection, "open", &json!({}));
         assert!(opened.get("ok").is_some(), "{opened}");

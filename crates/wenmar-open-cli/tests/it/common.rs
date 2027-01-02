@@ -111,6 +111,17 @@ INSERT INTO catalog_engine VALUES
 INSERT INTO catalog_submodel_engine VALUES (2, 1);
 ";
 
+/// Opens a throwaway test database to write to. It does not wait for the
+/// disk after each statement: on a busy disk that wait was nearly all the
+/// time these tests took, and nothing here has to survive a power cut.
+pub fn writable(path: impl AsRef<std::path::Path>) -> Connection {
+    let connection = Connection::open(path).unwrap();
+    connection
+        .execute_batch("PRAGMA synchronous = OFF;")
+        .unwrap();
+    connection
+}
+
 /// A data directory in a temporary directory, removed when dropped.
 pub struct Fixture {
     directory: TempDir,
@@ -145,7 +156,7 @@ impl Fixture {
 
 /// Writes a data file of the given schema version at `path`.
 pub fn write_data_file(path: &Path, schema_version: &str, data_version: &str) {
-    let connection = Connection::open(path).unwrap();
+    let connection = writable(path);
     connection
         .execute_batch(wenmar_vin::sqlite::SCHEMA)
         .unwrap();
@@ -275,7 +286,7 @@ INSERT INTO recall_vehicle VALUES
 /// the data file of version `catalog_data_version`, holding the recalls
 /// above.
 pub fn write_shop_file(path: &Path, data_version: &str, catalog_data_version: &str) {
-    let connection = Connection::open(path).unwrap();
+    let connection = writable(path);
     connection
         .execute_batch(wenmar_shopdata::schema::META)
         .unwrap();
@@ -329,7 +340,7 @@ INSERT INTO job_component VALUES ('test-job-a', 'timing-belt', 0), ('test-job-a'
 /// it, with the job list in it.
 pub fn jobs_dir() -> Fixture {
     let fixture = data_dir();
-    let connection = Connection::open(fixture.shop_file()).unwrap();
+    let connection = writable(fixture.shop_file());
     connection
         .execute_batch(wenmar_shopdata::schema::META)
         .unwrap();
@@ -383,7 +394,7 @@ INSERT INTO rating_vehicle VALUES
 /// and holds the recalls of [`SHOP_ROWS`] and the ratings above.
 pub fn ratings_dir() -> Fixture {
     let fixture = data_dir();
-    let connection = Connection::open(fixture.shop_file()).unwrap();
+    let connection = writable(fixture.shop_file());
     connection
         .execute_batch(wenmar_shopdata::schema::META)
         .unwrap();
