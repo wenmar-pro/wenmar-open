@@ -451,7 +451,9 @@ test("the release workflow builds two files and publishes each under its own nam
   const workflow = readFileSync(join(scripts, "../.github/workflows/shop-data-release.yml"), "utf8");
   const has = (text, within = workflow) => assert.ok(within.includes(text), `the workflow has no: ${text}`);
   // Bulletins are fetched and built, and the offline copy is written.
-  assert.match(workflow, /for source in [^;\n]*\bnhtsa-mfr-comms\b[^;\n]*; do/);
+  has("scripts/shop-sources.sh fetch");
+  const sources = readFileSync(join(scripts, "shop-sources.sh"), "utf8");
+  assert.match(sources, /^SOURCES="[^"\n]*\bnhtsa-mfr-comms\b[^"\n]*"$/m);
   has("--nhtsa-mfr-comms data/build/sources/nhtsa-mfr-comms");
   has('--out "data/build/shop/wenmar-open-shop-$VERSION.sqlite3"');
   has('--offline-out "data/build/shop/offline/wenmar-open-shop-$VERSION.sqlite3"');
