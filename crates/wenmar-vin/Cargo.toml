@@ -12,7 +12,7 @@ keywords = ["vin", "vehicle", "automotive", "nhtsa", "vpic"]
 categories = ["parser-implementations"]
 
 [dependencies]
-rusqlite = { version = "0.40.2", features = ["bundled"], optional = true }
+rusqlite = { version = "0.44.0", features = ["bundled"], optional = true }
 serde.workspace = true
 thiserror.workspace = true
 

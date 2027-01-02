@@ -14,7 +14,7 @@ categories = ["database"]
 [dependencies]
 # `bundled` is not optional: the crate compiles its own SQLite, with FTS5,
 # and never depends on the system's version.
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde.workspace = true
 thiserror.workspace = true
 tokio = { version = "1", features = ["rt", "sync"] }

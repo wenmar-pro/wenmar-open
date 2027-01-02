@@ -56,7 +56,7 @@ pub fn download(release: &str, directory: &Path) -> Result<PathBuf> {
         .with_context(|| format!("{} is not a zip file", archive_path.display()))?;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
-        if entry.name().ends_with(".sql") {
+        if entry.name()?.ends_with(".sql") {
             let sql_path = directory.join(format!("{name}.sql"));
             io::copy(&mut entry, &mut File::create(&sql_path)?)?;
             return Ok(sql_path);

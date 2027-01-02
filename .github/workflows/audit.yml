@@ -1,0 +1,63 @@
+name: Dependency audit
+
+# Looks up every dependency in the advisory databases: RustSec for the Rust
+# crates, npm's for the JavaScript client.
+#
+# It is apart from CI because an advisory is published on any day: it must not
+# turn an unrelated pull request red. It runs each week, and when what is
+# depended on changes.
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  push:
+    branches: [main]
+    paths: &paths
+      - "**/Cargo.toml"
+      - Cargo.lock
+      - deny.toml
+      - clients/js/package-lock.json
+      - .github/workflows/audit.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: 0.20.2
+      SHA256: 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install cargo-deny
+        run: |
+          set -euo pipefail
+          name="cargo-deny-$VERSION-x86_64-unknown-linux-musl"
+          cd "$RUNNER_TEMP"
+          curl -sSfL --retry 3 -o deny.tar.gz \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/$VERSION/$name.tar.gz"
+          echo "$SHA256  deny.tar.gz" | sha256sum --check
+          tar -xzf deny.tar.gz --strip-components=1 "$name/cargo-deny"
+      - run: '"$RUNNER_TEMP/cargo-deny" --all-features check advisories'
+
+  npm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: clients/js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "lts/*"
+      - run: npm audit --audit-level=high

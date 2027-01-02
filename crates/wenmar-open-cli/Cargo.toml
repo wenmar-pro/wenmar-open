@@ -27,7 +27,7 @@ jaq-std = "3.0.3"
 open-mcp = { path = "../open-mcp" }
 payroll-calc = { path = "../payroll-calc" }
 ratatui = "0.29"
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde.workspace = true
 serde_json.workspace = true
 ureq = { version = "3", default-features = false, features = ["rustls"] }

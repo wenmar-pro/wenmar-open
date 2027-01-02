@@ -1,0 +1,15 @@
+# What .github/workflows/audit.yml checks. By hand:
+#   mise x cargo:cargo-deny -- cargo-deny --all-features check advisories
+
+[advisories]
+# A crate with a known vulnerability or unsound code always fails. One that is
+# only unmaintained fails when this workspace names it itself; what another
+# crate brings in is that crate's to replace.
+unmaintained = "workspace"
+# These three are named here and work; none has a fixed version to move to.
+# Replacing them is work of its own.
+ignore = [
+  { id = "RUSTSEC-2026-0374", reason = "basic-toml: reads only this repository's own files, in the build and tests" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono: unmaintained, no known defect" },
+  { id = "RUSTSEC-2026-0555", reason = "chrono-tz: unmaintained, no known defect" },
+]

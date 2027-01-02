@@ -541,8 +541,9 @@ pub fn parse(
             zip::ZipArchive::new(file).with_context(|| format!("reading {}", path.display()))?;
         let name = archive
             .file_names()
+            .filter_map(Result::ok)
             .find(|name| name.to_ascii_lowercase().ends_with(".xlsx"))
-            .map(str::to_owned)
+            .map(|name| name.into_owned())
             .with_context(|| format!("{} holds no .xlsx file", path.display()))?;
         let mut workbook = Vec::new();
         archive
