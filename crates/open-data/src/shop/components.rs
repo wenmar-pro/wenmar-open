@@ -369,6 +369,36 @@ components:
                 .for_nhtsa("ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:ONBOARD (OBCM)"),
             ["electrical", "hybrid-ev", "onboard-charger"]
         );
+        // NHTSA files modules that are not the charger under ACCESSORY.
+        assert_eq!(
+            components.for_nhtsa("ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:ACCESSORY"),
+            ["electrical", "hybrid-ev"]
+        );
+        // The inverter has a path of its own under both of NHTSA's systems.
+        assert_eq!(
+            components.for_nhtsa("ELECTRICAL SYSTEM:PROPULSION SYSTEM:INVERTER"),
+            ["electrical", "hybrid-ev", "drive-inverter"]
+        );
+        assert_eq!(
+            components.for_nhtsa("HYBRID PROPULSION SYSTEM: INVERTER"),
+            ["hybrid-ev", "drive-inverter"]
+        );
+        assert_eq!(
+            components.for_nhtsa("ELECTRICAL SYSTEM:PROPULSION SYSTEM:DC/DC CONVERTER"),
+            ["electrical", "hybrid-ev", "dc-dc-converter"]
+        );
+        // The battery's own thermal management is about both parts.
+        assert_eq!(
+            components.for_nhtsa(
+                "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:THERMAL MANAGEMENT:PUMP"
+            ),
+            [
+                "electrical",
+                "hybrid-ev",
+                "traction-battery",
+                "battery-thermal"
+            ]
+        );
         // A charging text that is not the module stays with the system.
         assert_eq!(
             components.for_nhtsa("ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING"),
@@ -387,7 +417,7 @@ components:
             ),
             ["electrical", "hybrid-ev", "traction-battery"]
         );
-        // Every new part is under the electric drive system; the DC-DC converter has no NHTSA path yet.
+        // Every one of these parts is under the electric drive system.
         for id in [
             "drive-motor",
             "drive-inverter",
@@ -398,11 +428,5 @@ components:
             let part = components.list.iter().find(|c| c.id == id).unwrap();
             assert_eq!(part.parent.as_deref(), Some("hybrid-ev"), "{id}");
         }
-        let converter = components
-            .list
-            .iter()
-            .find(|c| c.id == "dc-dc-converter")
-            .unwrap();
-        assert!(converter.nhtsa.is_empty());
     }
 }

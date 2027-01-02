@@ -411,19 +411,25 @@ components:
     parent: hybrid-ev
     nhtsa:
       - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION MOTOR:CONTROLLER"
+      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:INVERTER"
+      - "HYBRID PROPULSION SYSTEM:INVERTER"
   - id: onboard-charger
     name: "On-board charger"
     parent: hybrid-ev
     nhtsa:
-      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE"
+      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:ONBOARD (OBCM)"
+      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:SOFTWARE"
   - id: dc-dc-converter
     name: "DC-DC converter (12-volt supply)"
     parent: hybrid-ev
+    nhtsa:
+      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:DC/DC CONVERTER"
   - id: battery-thermal
     name: "High-voltage battery heating and cooling"
     parent: hybrid-ev
     nhtsa:
       - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY THERMAL"
+      - "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:THERMAL MANAGEMENT"
   - id: door-latch
     name: "Door latch"
     parent: latches-locks
