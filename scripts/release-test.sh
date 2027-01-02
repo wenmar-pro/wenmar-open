@@ -39,6 +39,9 @@ export CARGO_TARGET_DIR="$root/target"
 export MISE_TRUSTED_CONFIG_PATHS="$scratch"
 
 git clone --quiet "$root" "$clone"
+# A release is cut from main. The clone is on whatever this checkout is on,
+# which is another branch for work in progress and no branch for a pull request.
+git -C "$clone" checkout --quiet -B main
 # release.sh makes its own commit as whoever ran it, and a CI runner has no
 # identity to commit under: git stops with "Author identity unknown", and the
 # cases that expect a release fail. The commits below pass -c user.name=test,
