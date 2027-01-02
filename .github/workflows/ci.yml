@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
 
 jobs:
@@ -148,6 +148,10 @@ jobs:
       - name: Test the shop release scripts
         working-directory: ${{ github.workspace }}
         run: node --test scripts/shop-release.test.mjs
+
+      - name: Test the script that fetches the shop file's sources
+        working-directory: ${{ github.workspace }}
+        run: scripts/shop-sources-test.sh
 
       - name: Test the ship script
         working-directory: ${{ github.workspace }}

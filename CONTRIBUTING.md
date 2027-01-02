@@ -2,7 +2,7 @@
 
 Thanks for helping. This project is maintained by a small team, so the notes below are here to keep contributions quick to review.
 
-> The project is pre-release. The decoder and the data build are here; the API and website are not yet.
+> The project is early, and live at [open.wenmarpro.com](https://open.wenmarpro.com). Everything it serves is built from this repository.
 
 ## Report a wrong decode
 
@@ -20,7 +20,7 @@ Use the bug report or feature request templates. For anything large, open an iss
 
 ## Pull requests
 
-- Open pull requests against `dev`. `main` holds what has been released.
+- Open pull requests against `main`. What has been released is under the `v*` tags.
 - Keep each pull request to one change.
 - Add or update tests for behaviour you change. Decoder changes need at least one real VIN with a known answer.
 - Run formatting, lints, and tests before you push: `bin/check` (or `mise run check`), or the three `cargo` commands listed under `[tasks.check]` in `mise.toml`. A new checkout needs `bin/setup` first. The scripts in `bin/` each wrap one `mise run` task; see the README.

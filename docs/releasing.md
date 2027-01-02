@@ -97,7 +97,7 @@ No secret is stored and no GitHub setting has to change. You push as yourself, a
 
 `scripts/release.sh` holds the logic and `scripts/release-test.sh` tests it; `bin/release` is the wrapper.
 
-`.github/workflows/monthly-release.yml` does the same thing unattended on the same schedule. It is switched on. The tag ruleset does not restrict creation, because GitHub does not allow the built-in GitHub Actions app on a ruleset's bypass list: Actions pushes as `github-actions[bot]`, so a creation rule would refuse every unattended release. The ruleset still refuses updates and deletions to everyone but administrators, so a release tag cannot be moved or removed. See "One-time setup" below.
+`.github/workflows/monthly-release.yml` does the same thing unattended on the same schedule. It is switched on. After pushing the tag it starts `release.yml` by name (`gh workflow run release.yml --ref v0.7.0`), because GitHub starts no workflow for a push made with a workflow's own token. v0.6.0 was tagged before it did so, and was never published. The tag ruleset does not restrict creation, because GitHub does not allow the built-in GitHub Actions app on a ruleset's bypass list: Actions pushes as `github-actions[bot]`, so a creation rule would refuse every unattended release. The ruleset still refuses updates and deletions to everyone but administrators, so a release tag cannot be moved or removed. See "One-time setup" below.
 
 ### Seeing what a release would do, without doing it
 
@@ -139,12 +139,12 @@ The offline file keeps the name the one file of a release had before there were 
 
 It runs every Monday at 09:00 UTC. It also runs whenever "Data release" finishes, because a new data file needs a shop file built against it: until that run is done, `wenmar-open data pull --shop` and `bin/shop-pull` find no shop release for the new data version and say so. A second release on one day is `2026.10.12.1`.
 
-**When a run fails, nothing is published,** and last week's release stays the newest. Read the failed step:
+**When a run fails, nothing is published,** and last week's release stays the newest. `report-failure.yml` opens an issue, "Shop data release is failing", and closes it when a run works; it does the same for the other release workflows. Read the failed step:
 
 - *Check how much matched the catalog.* The lines starting `below:` name the dataset and the share. The report above them lists the commonest unmatched names. Either add them to `data/shop/models.yaml`, or, if the drop is real and accepted, lower the figure in `data/coverage.yaml` in a commit that says why. Then run the workflow again from `main`.
 - *No dataset of the previous release is missing.* A source answered with nothing, or with part of its file, or a dataset was dropped from the build. If it was dropped on purpose, run the workflow by hand with "accept_dataset_changes" ticked; the release notes then say so. Otherwise wait for the source and run it again. A line that says "the full file" is about a hosted-only dataset; any other is about the offline file. Making a dataset hosted-only takes it out of the offline file, which this step refuses until it is accepted that way.
 - *Compress and describe.* `shop-manifest:` followed by "holds bulletins, which only the hosted service carries" means the offline file is not the offline file: the two paths given to `build-shop` or to `shop-manifest.mjs` were exchanged. Nothing was released.
-- *Fetch every source.* A source could not be downloaded. Run it again later; nothing was released.
+- *Fetch every source.* A source could not be downloaded. Run it again later; nothing was released. EPA's three files are the exception: when EPA does not answer, the run uses the copies the last good release kept in the release `source-copies`, and its notes say so. It fails only when there is no copy, or the copy was fetched more than 120 days ago. Make new copies from a machine EPA answers, with the commands at the top of `scripts/shop-sources.sh`.
 - *The `npm` job.* The GitHub release exists and is fine. Use "Re-run failed jobs", or run the workflow again: the `release` job finds the release and does nothing, and the `npm` job publishes the released file.
 
 To rebuild a day's file, run the workflow by hand with `data_version` set to `2026.10.12.1`. To see what a release holds without downloading it:
@@ -314,7 +314,7 @@ The package is about 17 MB to upload and 77 MB unpacked with recalls alone.
 
 ## Making a release
 
-1. **On `dev`, set the version.** Replace `0.1.0` with the new version in the four lines of `Cargo.toml`, then:
+1. **Set the version**, on a branch. Replace `0.1.0` with the new version in the four lines of `Cargo.toml`, then:
 
    ```bash
    (cd clients/js && npm version --no-git-tag-version 0.2.0)
@@ -334,7 +334,7 @@ The package is about 17 MB to upload and 77 MB unpacked with recalls alone.
 
    It runs the tests, checks that every version agrees and that the changelog has the section, checks that every action in `release.yml` is pinned to a commit, and runs `cargo publish --dry-run` and `npm pack --dry-run`. It publishes nothing. It is run before the commit, on the changes of steps 1 and 2 as they are in the working tree. Commit when it passes.
 
-4. **Merge `dev` into `main`** in the usual way, and wait for CI on `main`.
+4. **Merge the branch into `main`** in the usual way, and wait for CI on `main`.
 
 5. **Tag `main` and push the tag.**
 
@@ -394,7 +394,7 @@ If a `binaries` job fails, the version is already published and the release exis
 
 ## If a release fails
 
-- **`verify` failed.** Nothing was published. Fix the cause on `dev`, merge, delete the tag (`git push origin :refs/tags/v0.2.0`, then `git tag -d v0.2.0`) and tag the new commit. Deleting a tag is safe only while nothing has been published for it.
+- **`verify` failed.** Nothing was published. Fix the cause, merge it into `main`, delete the tag (`git push origin :refs/tags/v0.2.0`, then `git tag -d v0.2.0`) and tag the new commit. Deleting a tag is safe only while nothing has been published for it.
 - **A later job failed.** Something may be published. Do not delete the tag. Fix what is outside the repository (a registry setting, an outage) and use "Re-run failed jobs". Each step skips what is already published.
 - **The `crates` job failed with `403 Forbidden: The provided access token is not valid for crate ...`.** That crate has no trusted publisher, or its repository, workflow or environment does not match. Fix it at `https://crates.io/crates/<name>/settings`; see "A crate added later".
 - **The data release's `npm` job failed.** The GitHub release exists and is fine. Fix the cause and use "Re-run failed jobs", or run the workflow again from `main`: the `release` job finds the release and does nothing, and the `npm` job publishes the released file. A data package that is wrong cannot be replaced: publish a rebuild (`data_version` `2026.09.1` in "Run workflow", which becomes `3.202609.1`) and `npm deprecate wenmar-open-data@3.202609.0 "use 3.202609.1"`.

@@ -1,0 +1,57 @@
+name: Report a failed release
+
+# Opens an issue when a release workflow fails with nobody watching, and
+# closes it when that workflow next succeeds. While it is open, each further
+# failure is a comment on it, so there is one issue and not one a week.
+#
+# A run a person started by hand is left out: they are looking at it.
+#
+# A workflow_run trigger only fires for the copy of this file on main. This
+# job runs no code from the repository.
+
+on:
+  workflow_run:
+    workflows: ["Shop data release", "Data release", "Monthly release", "Release", "Dependency audit"]
+    types: [completed]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: report-failure-${{ github.event.workflow_run.name }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: >-
+      github.event.workflow_run.event != 'pull_request' &&
+      (github.event.workflow_run.conclusion == 'success' ||
+      (contains(fromJSON('["failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion) &&
+      (github.event.workflow_run.event != 'workflow_dispatch' ||
+      github.event.workflow_run.actor.login == 'github-actions[bot]')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ github.event.workflow_run.name }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+    steps:
+      - name: Open, add to or close the issue
+        run: |
+          set -euo pipefail
+          title="$NAME is failing"
+          # Only an issue this workflow opened: anyone can open one by that title.
+          number=$(gh issue list --state open --limit 200 --app github-actions --json number,title |
+            jq -r --arg title "$title" '[.[] | select(.title == $title)][0].number // empty')
+          if [ "$CONCLUSION" = success ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "It works again: $RUN_URL"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue comment "$number" --body "It failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" \
+              --body "The run $RUN_URL ended with \`$CONCLUSION\`. Nothing newer is published until it works. What each failed step means is in docs/releasing.md. This issue closes itself when a run succeeds."
+          fi

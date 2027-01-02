@@ -13,7 +13,7 @@ You should get an acknowledgement within five business days. Please give us a re
 In scope:
 
 - The code in this repository.
-- The hosted service at `open.wenmarpro.com`, once it is live.
+- The hosted service at `open.wenmarpro.com`.
 
 Out of scope:
 
@@ -23,4 +23,4 @@ Out of scope:
 
 ## Supported versions
 
-The project is pre-release. Once releases exist, only the latest release receives security fixes.
+Only the latest release receives security fixes.

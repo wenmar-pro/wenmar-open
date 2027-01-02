@@ -8,10 +8,12 @@ name: Monthly release
 #   4. run scripts/release-bump.sh, which bumps every version, cuts the
 #      changelog and names the data version in config/deploy.yml
 #   5. commit, tag v<version>, and push both
+#   6. start .github/workflows/release.yml for that tag, which publishes to
+#      crates.io, npm, GitHub and the binary archives
 #
-# Pushing the tag starts .github/workflows/release.yml, which is unchanged: it
-# publishes to crates.io, npm, GitHub and the binary archives. This job ends
-# there.
+# Step 6 is needed because GitHub starts no workflow for a push made with a
+# workflow's own token: v0.6.0 was tagged this way and never published. A
+# workflow started by name is the exception GitHub allows.
 #
 # Nothing is published when CI is red or has not finished for this commit, when
 # the changelog's [Unreleased] section holds no bullet, or when the version is
@@ -41,7 +43,8 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  # To read CI's result, and to start release.yml.
+  actions: write
 
 concurrency:
   group: monthly-release
@@ -143,3 +146,10 @@ jobs:
           git tag "v$VERSION"
           git push origin HEAD:main
           git push origin "v$VERSION"
+
+      - name: Start the release of that tag
+        if: steps.bump.outputs.skip == 'false'
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release.yml --ref "v$VERSION"

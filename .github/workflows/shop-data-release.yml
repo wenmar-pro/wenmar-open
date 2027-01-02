@@ -171,10 +171,9 @@ jobs:
         if: steps.pick.outputs.exists == 'false'
         run: |
           set -euo pipefail
-          for source in nhtsa-recalls tc-recalls nhtsa-investigations nhtsa-recall-reports nhtsa-ratings nhtsa-vin-guides epa-vehicles epa-guide epa-emissions nrcan-fuel nhtsa-mfr-comms nhtsa-complaints; do
-            ./target/release/open-data fetch "$source" --dir data/build
-            cat "data/build/sources/$source/source.json"
-          done
+          # EPA's three files may come from the copy the last good release kept,
+          # when EPA does not answer. Every other source must answer.
+          scripts/shop-sources.sh fetch
 
       - name: Build the shop file
         if: steps.pick.outputs.exists == 'false'
@@ -308,12 +307,25 @@ jobs:
             echo
             cat datasets.txt
             echo '```'
+            if [ -s data/build/sources/copies-used.txt ]; then
+              echo
+              echo "EPA did not answer this time, so its files are the last copies kept:"
+              echo
+              sed 's/^/- /' data/build/sources/copies-used.txt
+            fi
           } > notes.md
           gh release create "shop-$VERSION" "$base.sqlite3.gz" "$base.sqlite3.gz.sha256" "$full.sqlite3.gz" "$full.sqlite3.gz.sha256" "$base.json" \
             --target main \
             --title "Shop data $VERSION" \
             --notes-file notes.md \
             --latest=false
+
+      # Only after the files passed every check above. The release is out by
+      # now, so a copy that cannot be kept does not fail it.
+      - name: Keep a copy of EPA's files for a later run
+        if: steps.pick.outputs.exists == 'false'
+        continue-on-error: true
+        run: scripts/shop-sources.sh save
 
   npm:
     needs: release

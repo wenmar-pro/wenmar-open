@@ -16,6 +16,16 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 - Web pages have a limit of their own, 60 a minute from one address (`OPEN_PAGE_LIMIT`). The API and MCP keep theirs, `OPEN_RATE_LIMIT`. At most 32 pages are answered at once, so a crawler with many addresses cannot take the API's places.
 - The pages no longer link API answers under `/v1`, which crawlers followed: the links go to `/docs`, and the `application/json` alternate is gone from the head. The Markdown versions still name them. `robots.txt` keeps AI crawlers off `/v1/` except the OpenAPI description, and names `meta-webindexer`; assistants' fetchers are welcome as before.
+- The crates read data files through `rusqlite` 0.44 (it was 0.40). A program that passes its own `rusqlite` connection to `wenmar-vin` or `wenmar-vehicles` moves to 0.44 with them.
+- The weekly shop data release no longer waits for EPA's site. When it does not answer, the release uses the last copy of EPA's files and says so in its notes.
+
+### Fixed
+
+- The monthly release publishes. It pushed the tag, but GitHub starts no workflow for a push made with a workflow's own token, so 0.6.0 was tagged and never reached crates.io or npm.
+
+### Security
+
+- SQLite, `serde_json`, `tokio`, `zip`, `zstd`, `rustix` and `ctutils` are at versions with no known vulnerability, and so is `js-yaml`, which only builds the npm client's types. A weekly check looks for new ones.
 
 ## [0.6.0] - 2026-12-11
 
