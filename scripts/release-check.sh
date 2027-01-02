@@ -157,7 +157,9 @@ lines.forEach((line, index) => {
     refuse(index, "this checkout does not have persist-credentials: false");
   }
 });
-if (count === 0) refuse(0, "no action found; has the file changed shape?");
+// A workflow may run no action at all. One that names an action this did not
+// read has changed shape.
+if (count === 0 && lines.some((line) => /^[^#]*\buses\s*:/.test(line))) refuse(0, "no action found; has the file changed shape?");
 process.exit(ok ? 0 : 1);
 EOF
 done
